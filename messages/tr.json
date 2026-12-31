@@ -1,0 +1,162 @@
+{
+  "metadata": {
+    "title": "Zeno Interactive | Bağımsız Oyun Geliştirme Stüdyosu",
+    "description": "Zeno Interactive, özgün oyun mekanikleri, güçlü hikâyeler ve kalıcı deneyimler geliştiren bağımsız bir oyun stüdyosudur.",
+    "ogImageAlt": "Zeno Interactive — Bağımsız Oyun Geliştirme Stüdyosu",
+    "siteName": "Zeno Interactive"
+  },
+  "common": {
+    "skipToContent": "Ana içeriğe geç",
+    "openMenu": "Menüyü aç",
+    "closeMenu": "Menüyü kapat",
+    "mainNavigation": "Ana navigasyon",
+    "mobileNavigation": "Mobil navigasyon",
+    "languageSwitcher": "Dili değiştir",
+    "comingSoon": "Yakında",
+    "goToHome": "Zeno Interactive — ana sayfa",
+    "localeNames": {
+      "en": "English",
+      "tr": "Türkçe"
+    }
+  },
+  "nav": {
+    "items": {
+      "home": "Ana Sayfa",
+      "games": "Oyunlarımız",
+      "studio": "Stüdyo",
+      "culture": "Kültürümüz",
+      "blog": "Blog",
+      "contact": "İletişim"
+    }
+  },
+  "hero": {
+    "label": "Bağımsız Oyun Stüdyosu",
+    "titleLine1": "Oyunlarla",
+    "titleLine2": "Yeni Dünyalar",
+    "titleLine3": "Yaratıyoruz.",
+    "description": "Zeno Interactive, özgün oyun mekanikleri, güçlü hikâyeler ve kalıcı deneyimler geliştiren bağımsız bir oyun stüdyosudur.",
+    "primaryCta": "Oyunlarımızı Keşfet",
+    "secondaryCta": "Stüdyoyu Tanıyın"
+  },
+  "games": {
+    "kicker": "Öne Çıkan Oyunlarımız",
+    "intro": "Geliştirdiğimiz dünyalara ilk bakış — yenileri için yer hazır.",
+    "carousel": {
+      "label": "Öne çıkan oyunlar",
+      "previous": "Önceki oyun",
+      "next": "Sonraki oyun",
+      "goTo": "Slayta git"
+    },
+    "status": {
+      "coming-soon": "Yakında",
+      "in-development": "Geliştirme Aşamasında",
+      "announced": "Duyuruldu",
+      "demo-available": "Demo Mevcut",
+      "early-access": "Erken Erişim",
+      "released": "Yayınlandı"
+    },
+    "card": {
+      "coverAlt": "{title} — kapak görseli",
+      "viewOnSteam": "Steam'de Gör",
+      "watchTrailer": "Fragmanı İzle",
+      "platformPC": "PC"
+    },
+    "upcoming": {
+      "title": "Yeni dünyalar yolda",
+      "description": "Yeni projelerimiz duyurulduğu anda burada yer alacak."
+    },
+    "items": {
+      "magicCardAetherion": {
+        "description": "Elementlerin gücünü birleştir, benzersiz reaksiyonlar oluştur ve stratejik kart savaşlarında kendi yolunu çiz."
+      }
+    }
+  },
+  "principles": {
+    "heading": "Stüdyo Prensiplerimiz",
+    "items": {
+      "creativeGames": {
+        "title": "Yaratıcı Oyunlar",
+        "description": "Özgün fikirler ve kendimize ait oyun mekanikleriyle farklı deneyimler oluşturmak."
+      },
+      "deepGameplay": {
+        "title": "Derin Oynanış",
+        "description": "Oyunculara anlamlı kararlar, keşif ve stratejik derinlik sunmak."
+      },
+      "playerFirst": {
+        "title": "Oyuncu Odaklılık",
+        "description": "Geliştirme sürecinde oyuncu deneyimini merkeze almak."
+      },
+      "lastingWorlds": {
+        "title": "Uzun Soluklu Evrenler",
+        "description": "Kalıcı değer taşıyan, hatırlanabilir oyun dünyaları geliştirmek."
+      }
+    }
+  },
+  "culture": {
+    "kicker": "Stüdyo Kültürü",
+    "title": "Tutkulu Bir Ekip. Ortak Bir Vizyon.",
+    "description": "Oyun geliştirmeyi yalnızca bir ürün üretme süreci değil; yaratıcılığın, teknolojinin ve sürekli gelişimin birleştiği uzun soluklu bir yolculuk olarak görüyoruz.",
+    "imageAlt": "Soyut Zeno Interactive marka kompozisyonu (yer tutucu görsel)",
+    "pillarsHeading": "Kültürümüzü şekillendiren değerler",
+    "pillars": {
+      "creativeFreedom": {
+        "title": "Yaratıcı özgürlük",
+        "description": "Fikirlerin özgürce denenebildiği, yeni şeyler deneme cesaretinin desteklendiği bir ortam."
+      },
+      "quality": {
+        "title": "Kalite odaklı üretim",
+        "description": "Her mekanik, her görsel ve her satır kod için yüksek bir standart."
+      },
+      "learning": {
+        "title": "Sürekli öğrenme",
+        "description": "Her projeyi hem bireysel hem ekip olarak gelişmek için bir fırsat saymak."
+      },
+      "craft": {
+        "title": "Teknik mükemmeliyet",
+        "description": "Temiz sistemler, sağlam mühendislik ve oynanışı doğru hissettiren ayrıntılara özen."
+      },
+      "playerRespect": {
+        "title": "Oyuncuya saygı",
+        "description": "Verdiğimiz her kararda oyuncunun zamanına, ilgisine ve güvenine değer vermek."
+      },
+      "sustainability": {
+        "title": "Sürdürülebilir geliştirme",
+        "description": "Kalitenin yıllarca korunabilmesi için sağlıklı ve sürdürülebilir bir tempo."
+      },
+      "transparency": {
+        "title": "Şeffaflık",
+        "description": "Ekibimizle, oyuncularımızla ve iş ortaklarımızla açık iletişim."
+      },
+      "teamwork": {
+        "title": "Ekip çalışması",
+        "description": "Ortak sahiplenme, dürüst geri bildirim ve karşılıklı destek."
+      }
+    }
+  },
+  "manifesto": {
+    "kicker": "Vizyon & Misyon",
+    "title": "Neden Varız?",
+    "visionLabel": "Vizyon",
+    "vision": "Uluslararası ölçekte tanınan, özgün oyunları ve kalıcı markalarıyla değer üreten bağımsız bir oyun stüdyosu olmak.",
+    "missionLabel": "Misyon",
+    "mission": "Yaratıcılığı, teknolojiyi ve güçlü oyun tasarımını bir araya getirerek oyunculara anlamlı ve unutulmaz deneyimler sunmak."
+  },
+  "footer": {
+    "description": "Özgün oyunlar ve kalıcı oyun dünyaları geliştiren bağımsız bir oyun stüdyosu.",
+    "explore": "Keşfet",
+    "company": "Kurumsal",
+    "contact": "İletişim",
+    "social": "Sosyal medya",
+    "contactPending": "İletişim bilgileri yakında eklenecek.",
+    "emailLabel": "E-posta",
+    "rights": "Tüm hakları saklıdır.",
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Koşulları"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Sayfa bulunamadı",
+    "description": "Aradığınız sayfa taşınmış veya hiç var olmamış olabilir.",
+    "backHome": "Ana sayfaya dön"
+  }
+}

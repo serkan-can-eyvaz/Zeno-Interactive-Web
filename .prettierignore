@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+build
+dist
+public
+docs
+package-lock.json
+next-env.d.ts
+*.png
+*.jpg
+*.webp
+*.avif
+*.woff2

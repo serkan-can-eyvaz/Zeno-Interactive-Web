@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Zeno Interactive — Design Tokens
+   Brand palette and typography are exposed as CSS Custom Properties and mapped
+   into Tailwind v4 via `@theme` so utilities (`bg-background`, `text-primary`,
+   `font-display`, …) and plain CSS share the exact same source of truth.
+   ========================================================================== */
+
+@theme {
+  /* Brand palette — do not edit without updating docs/architecture/overview.md */
+  --color-background: #080a0d;
+  --color-surface: #101318;
+  --color-surface-elevated: #171b21;
+  --color-primary: #e52330;
+  --color-primary-hover: #ff3945;
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: #b0b4bd;
+  --color-border: #292e36;
+
+  /* Typography */
+  --font-display:
+    'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Large-screen breakpoint (4K / QHD targets) */
+  --breakpoint-3xl: 1920px;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Layout */
+  --header-height: 5.25rem;
+  --container-max: 1472px;
+  --container-pad: clamp(1.25rem, 4.5vw, 3.5rem);
+  --section-space: clamp(4.5rem, 8vw, 8.5rem);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-slow: 600ms;
+
+  /* Angled game card geometry */
+  --card-slant: clamp(16px, 2vw, 30px);
+  --card-height: clamp(200px, 15.5vw, 268px);
+  --card-border: 1.5px;
+
+  /* Derived brand helpers */
+  --color-primary-soft: rgb(229 35 48 / 0.14);
+  --color-primary-glow: rgb(229 35 48 / 0.42);
+  --color-header-scrolled: rgb(8 10 13 / 0.92);
+  --hero-artwork-height: clamp(560px, 46vw, 700px);
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --header-height: 4.5rem;
+    --card-height: 200px;
+  }
+}

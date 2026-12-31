@@ -1,0 +1,162 @@
+{
+  "metadata": {
+    "title": "Zeno Interactive | Independent Game Development Studio",
+    "description": "Zeno Interactive is an independent game studio crafting original game mechanics, strong stories and lasting experiences.",
+    "ogImageAlt": "Zeno Interactive — Independent Game Development Studio",
+    "siteName": "Zeno Interactive"
+  },
+  "common": {
+    "skipToContent": "Skip to main content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNavigation": "Main navigation",
+    "mobileNavigation": "Mobile navigation",
+    "languageSwitcher": "Change language",
+    "comingSoon": "Coming soon",
+    "goToHome": "Zeno Interactive — home",
+    "localeNames": {
+      "en": "English",
+      "tr": "Türkçe"
+    }
+  },
+  "nav": {
+    "items": {
+      "home": "Home",
+      "games": "Our Games",
+      "studio": "Studio",
+      "culture": "Culture",
+      "blog": "Blog",
+      "contact": "Contact"
+    }
+  },
+  "hero": {
+    "label": "Independent Game Studio",
+    "titleLine1": "We Create",
+    "titleLine2": "New Worlds",
+    "titleLine3": "Through Games.",
+    "description": "Zeno Interactive is an independent game studio developing original game mechanics, strong stories and lasting experiences.",
+    "primaryCta": "Explore Our Games",
+    "secondaryCta": "Meet the Studio"
+  },
+  "games": {
+    "kicker": "Featured Games",
+    "intro": "A first look at the worlds we are building — with room for many more to come.",
+    "carousel": {
+      "label": "Featured games",
+      "previous": "Previous game",
+      "next": "Next game",
+      "goTo": "Go to slide"
+    },
+    "status": {
+      "coming-soon": "Coming Soon",
+      "in-development": "In Development",
+      "announced": "Announced",
+      "demo-available": "Demo Available",
+      "early-access": "Early Access",
+      "released": "Released"
+    },
+    "card": {
+      "coverAlt": "{title} — cover artwork",
+      "viewOnSteam": "View on Steam",
+      "watchTrailer": "Watch trailer",
+      "platformPC": "PC"
+    },
+    "upcoming": {
+      "title": "New worlds on the way",
+      "description": "New projects will appear here as soon as they are announced."
+    },
+    "items": {
+      "magicCardAetherion": {
+        "description": "Combine the power of the elements, create unique reactions and carve your own path in strategic card battles."
+      }
+    }
+  },
+  "principles": {
+    "heading": "Studio Principles",
+    "items": {
+      "creativeGames": {
+        "title": "Creative Games",
+        "description": "Creating different experiences with original ideas and game mechanics of our own."
+      },
+      "deepGameplay": {
+        "title": "Deep Gameplay",
+        "description": "Offering players meaningful decisions, discovery and strategic depth."
+      },
+      "playerFirst": {
+        "title": "Player First",
+        "description": "Keeping the player experience at the center of the development process."
+      },
+      "lastingWorlds": {
+        "title": "Lasting Worlds",
+        "description": "Building memorable game worlds that carry lasting value."
+      }
+    }
+  },
+  "culture": {
+    "kicker": "Studio Culture",
+    "title": "A Passionate Team. One Shared Vision.",
+    "description": "We see game development not merely as a process of producing a product, but as a long-term journey where creativity, technology and continuous improvement meet.",
+    "imageAlt": "Abstract Zeno Interactive brand composition (placeholder visual)",
+    "pillarsHeading": "What shapes our culture",
+    "pillars": {
+      "creativeFreedom": {
+        "title": "Creative freedom",
+        "description": "Room to explore ideas freely and the trust to try something new."
+      },
+      "quality": {
+        "title": "Quality-focused production",
+        "description": "Every mechanic, visual and line of code held to a high standard."
+      },
+      "learning": {
+        "title": "Continuous learning",
+        "description": "Treating every project as a chance to grow as people and as a team."
+      },
+      "craft": {
+        "title": "Technical excellence",
+        "description": "Clean systems, solid engineering and care for the details that make play feel right."
+      },
+      "playerRespect": {
+        "title": "Respect for players",
+        "description": "Valuing players' time, attention and trust in every decision we make."
+      },
+      "sustainability": {
+        "title": "Sustainable development",
+        "description": "A healthy, sustainable pace so quality can last for years."
+      },
+      "transparency": {
+        "title": "Transparency",
+        "description": "Open communication with our team, our players and our partners."
+      },
+      "teamwork": {
+        "title": "Teamwork",
+        "description": "Shared ownership, honest feedback and mutual support."
+      }
+    }
+  },
+  "manifesto": {
+    "kicker": "Vision & Mission",
+    "title": "Why We Exist",
+    "visionLabel": "Vision",
+    "vision": "To be an independent game studio recognized on an international scale, creating value through original games and lasting brands.",
+    "missionLabel": "Mission",
+    "mission": "To bring creativity, technology and strong game design together to offer players meaningful and unforgettable experiences."
+  },
+  "footer": {
+    "description": "An independent game studio crafting original games and lasting game worlds.",
+    "explore": "Explore",
+    "company": "Company",
+    "contact": "Contact",
+    "social": "Social media",
+    "contactPending": "Contact details will be added soon.",
+    "emailLabel": "Email",
+    "rights": "All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page not found",
+    "description": "The page you are looking for may have moved or never existed.",
+    "backHome": "Back to home"
+  }
+}
