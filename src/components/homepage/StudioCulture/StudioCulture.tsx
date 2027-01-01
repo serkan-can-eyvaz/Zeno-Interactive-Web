@@ -32,7 +32,7 @@ export async function StudioCulture() {
               {t('description')}
             </p>
 
-            <h3 className="mt-12 text-xs font-semibold tracking-[0.22em] text-text-primary uppercase">
+            <h3 className="mt-10 text-xs font-semibold tracking-[0.22em] text-text-primary uppercase">
               {t('pillarsHeading')}
             </h3>
 
@@ -59,12 +59,15 @@ export async function StudioCulture() {
 
           {/* Replaceable visual — path + alt text come from site config / messages. */}
           <div className="relative mx-auto w-full max-w-sm lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:max-w-none">
-            <div className="relative aspect-[5/6] overflow-hidden border border-border/70 bg-surface">
+            <div
+              data-surface="dark"
+              className="relative aspect-[5/6] overflow-hidden border border-border/70 bg-surface"
+            >
               <Image
                 src={visual.src}
                 alt={t(visual.altKey)}
                 fill
-                sizes="(min-width: 1024px) 420px, (min-width: 640px) 420px, 90vw"
+                sizes="(min-width: 1024px) 520px, (min-width: 640px) 420px, 90vw"
                 className="object-cover"
               />
               <div

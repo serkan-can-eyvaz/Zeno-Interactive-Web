@@ -9,9 +9,9 @@ export async function StudioManifesto() {
 
   return (
     <section
-      id="manifesto"
+      id="studio"
       aria-labelledby="manifesto-heading"
-      className="reveal relative overflow-hidden border-t border-border/70 bg-[#090b0f] py-[var(--section-space)]"
+      className="reveal relative overflow-hidden border-t border-border/70 bg-background-alt py-[var(--section-space)]"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute top-1/2 -right-40 size-[30rem] -translate-y-1/2 rounded-full bg-primary/10 blur-[130px]" />
@@ -27,7 +27,7 @@ export async function StudioManifesto() {
           {t('title')}
         </h2>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-0">
+        <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-0">
           <div className="border-l-2 border-primary pl-6 sm:pl-8 lg:pr-14">
             <h3 className="flex items-center gap-3 font-display text-sm font-semibold tracking-[0.22em] text-text-secondary uppercase">
               <Target aria-hidden strokeWidth={1.7} className="size-5 text-primary" />

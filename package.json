@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "assets": "node scripts/process-assets.mjs",
+    "assets:mask": "node scripts/derive-logo-mask.mjs",
     "test": "node --test tests/content.test.mjs"
   },
   "dependencies": {

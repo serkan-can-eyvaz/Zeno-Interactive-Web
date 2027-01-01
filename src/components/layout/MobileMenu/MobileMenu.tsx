@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { isNavItemActive, type ResolvedNavItem } from '@/components/layout/Navigation/Navigation';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { cn } from '@/lib/utils';
 
 interface MobileMenuProps {
@@ -126,9 +127,15 @@ export function MobileMenu({
           })}
         </ul>
 
-        <div className="mt-6 flex items-center justify-between gap-4">
-          <span className="text-sm text-text-secondary">{t('common.languageSwitcher')}</span>
-          {localeSwitcher}
+        <div className="mt-6 flex flex-col gap-4 border-t border-border/70 pt-6">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm text-text-secondary">{t('common.theme.label')}</span>
+            <ThemeToggle />
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm text-text-secondary">{t('common.languageSwitcher')}</span>
+            {localeSwitcher}
+          </div>
         </div>
       </nav>
     </div>

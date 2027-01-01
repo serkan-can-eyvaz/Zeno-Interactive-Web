@@ -27,8 +27,14 @@ export async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer id="contact" className="relative border-t border-border bg-[#07090c]">
-      <Container className="grid gap-x-10 gap-y-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] lg:py-20">
+    // Dark brand surface in both themes (`--color-footer`: #07090C dark / #15181E light) with the
+    // original white logo; it is a dark island so its links/social controls keep dark-surface tokens.
+    <footer
+      id="contact"
+      data-surface="dark"
+      className="relative border-t border-border bg-footer text-text-primary"
+    >
+      <Container className="grid gap-x-10 gap-y-12 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] lg:py-16">
         {/* Brand */}
         <div className="sm:col-span-2 lg:col-span-1">
           <Logo locale={locale} />

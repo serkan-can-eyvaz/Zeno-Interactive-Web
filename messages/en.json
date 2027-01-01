@@ -17,6 +17,15 @@
     "localeNames": {
       "en": "English",
       "tr": "Türkçe"
+    },
+    "theme": {
+      "label": "Theme",
+      "switchToLight": "Switch to light mode",
+      "switchToDark": "Switch to dark mode"
+    },
+    "intro": {
+      "label": "Zeno Interactive intro",
+      "skip": "Skip intro video"
     }
   },
   "nav": {
@@ -40,6 +49,7 @@
   },
   "games": {
     "kicker": "Featured Games",
+    "heading": "Worlds We Create",
     "intro": "A first look at the worlds we are building — with room for many more to come.",
     "carousel": {
       "label": "Featured games",
@@ -68,27 +78,6 @@
     "items": {
       "magicCardAetherion": {
         "description": "Combine the power of the elements, create unique reactions and carve your own path in strategic card battles."
-      }
-    }
-  },
-  "principles": {
-    "heading": "Studio Principles",
-    "items": {
-      "creativeGames": {
-        "title": "Creative Games",
-        "description": "Creating different experiences with original ideas and game mechanics of our own."
-      },
-      "deepGameplay": {
-        "title": "Deep Gameplay",
-        "description": "Offering players meaningful decisions, discovery and strategic depth."
-      },
-      "playerFirst": {
-        "title": "Player First",
-        "description": "Keeping the player experience at the center of the development process."
-      },
-      "lastingWorlds": {
-        "title": "Lasting Worlds",
-        "description": "Building memorable game worlds that carry lasting value."
       }
     }
   },

@@ -1,0 +1,103 @@
+/* ==========================================================================
+   StudioIntro — cinematic website intro layer (ZENO-WEB-001-REV05)
+   --------------------------------------------------------------------------
+   Fullscreen pure-black layer above the whole page (header z-50, skip link z-100 → 200).
+   The original intro video is the only visible content: the 16:9 (2K 2560×1440) video fills
+   the whole viewport edge-to-edge via `object-fit: cover` — no letterbox bars, no partial
+   frame; on viewports that are not exactly 16:9 the overflow is cropped evenly at the edges
+   instead of being shown in a smaller region. No filter in either theme, native controls
+   hidden. The skip target is an invisible full-viewport surface — no button, icon, label,
+   progress bar or spinner is ever painted (REV05 addendum).
+   ========================================================================== */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 100vw spans the whole window including the reserved scrollbar gutter (inset: 0 alone would
+     stop at the content edge and leave a 15 px strip of the homepage uncovered on desktop). */
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #000;
+  opacity: 1;
+  transition: opacity var(--intro-fade, 500ms) var(--intro-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  will-change: opacity;
+}
+
+/* Soft, controlled ease-out fade to the homepage that is already rendered underneath. */
+.intro[data-state='leaving'] {
+  opacity: 0;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  /* Full-bleed 16:9 coverage: fills the entire viewport, never letterboxed. */
+  object-fit: cover;
+  object-position: center;
+  background-color: #000;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Invisible skip surface (mouse click / touch tap / keyboard Enter–Space). Full viewport,
+   transparent, no outline: the intro shows the video only. It stays focusable and carries the
+   localized accessible label (`aria-label`) for assistive technology. */
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.intro[data-state='leaving'] .surface {
+  pointer-events: none;
+}
+
+/* Non-interactive variant when `introConfig.skippable` is false: focus sink for the keyboard
+   containment while the layer covers the page, nothing visible. */
+.hold {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  outline: none;
+}
+
+/* Background scroll stays locked at its position while the intro is on screen (REV05 §12).
+   The server-rendered `data-intro-active` attribute drives the lock from the very first paint
+   (no JS needed); `scrollbar-gutter: stable` keeps the scrollbar width reserved so the page
+   behind does not shift sideways when the lock is released and the overlay unmounts. */
+:global(html[data-intro-active='true']) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Reduced motion: the intro is skipped — hide the layer from the very first paint (CSS only,
+   before hydration) and the component unmounts itself immediately on the client. */
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}

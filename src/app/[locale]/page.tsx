@@ -7,7 +7,6 @@ import { FeaturedGames } from '@/components/homepage/FeaturedGames/FeaturedGames
 import { Hero } from '@/components/homepage/Hero/Hero';
 import { StudioCulture } from '@/components/homepage/StudioCulture/StudioCulture';
 import { StudioManifesto } from '@/components/homepage/StudioManifesto/StudioManifesto';
-import { StudioPrinciples } from '@/components/homepage/StudioPrinciples/StudioPrinciples';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { AppLocale } from '@/i18n/config';
 import { routing } from '@/i18n/routing';
@@ -39,7 +38,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <JsonLd data={structuredData} nonce={nonce} />
       <Hero />
       <FeaturedGames />
-      <StudioPrinciples />
       <StudioCulture />
       <StudioManifesto />
     </>

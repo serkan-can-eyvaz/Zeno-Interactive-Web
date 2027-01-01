@@ -22,15 +22,12 @@ export const navigationConfig: readonly NavItem[] = [
   { id: 'contact', type: 'section', href: '#contact', enabled: true },
 ];
 
-/** All observed sections, in document order (used for the active-section indicator). */
-export const observedSectionIds = [
-  'home',
-  'games',
-  'studio',
-  'culture',
-  'manifesto',
-  'contact',
-] as const;
+/**
+ * All observed sections, in document order (used for the active-section indicator).
+ * `studio` is the Vision & Mission section — it hosts the `#studio` anchor (REV06 removed the
+ * old Studio Principles block that used to carry that id).
+ */
+export const observedSectionIds = ['home', 'games', 'culture', 'studio', 'contact'] as const;
 
 export type SectionId = (typeof observedSectionIds)[number];
 

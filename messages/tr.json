@@ -17,6 +17,15 @@
     "localeNames": {
       "en": "English",
       "tr": "Türkçe"
+    },
+    "theme": {
+      "label": "Tema",
+      "switchToLight": "Açık temaya geç",
+      "switchToDark": "Koyu temaya geç"
+    },
+    "intro": {
+      "label": "Zeno Interactive açılış videosu",
+      "skip": "Açılış videosunu atla"
     }
   },
   "nav": {
@@ -40,6 +49,7 @@
   },
   "games": {
     "kicker": "Öne Çıkan Oyunlarımız",
+    "heading": "Yarattığımız Dünyalar",
     "intro": "Geliştirdiğimiz dünyalara ilk bakış — yenileri için yer hazır.",
     "carousel": {
       "label": "Öne çıkan oyunlar",
@@ -68,27 +78,6 @@
     "items": {
       "magicCardAetherion": {
         "description": "Elementlerin gücünü birleştir, benzersiz reaksiyonlar oluştur ve stratejik kart savaşlarında kendi yolunu çiz."
-      }
-    }
-  },
-  "principles": {
-    "heading": "Stüdyo Prensiplerimiz",
-    "items": {
-      "creativeGames": {
-        "title": "Yaratıcı Oyunlar",
-        "description": "Özgün fikirler ve kendimize ait oyun mekanikleriyle farklı deneyimler oluşturmak."
-      },
-      "deepGameplay": {
-        "title": "Derin Oynanış",
-        "description": "Oyunculara anlamlı kararlar, keşif ve stratejik derinlik sunmak."
-      },
-      "playerFirst": {
-        "title": "Oyuncu Odaklılık",
-        "description": "Geliştirme sürecinde oyuncu deneyimini merkeze almak."
-      },
-      "lastingWorlds": {
-        "title": "Uzun Soluklu Evrenler",
-        "description": "Kalıcı değer taşıyan, hatırlanabilir oyun dünyaları geliştirmek."
       }
     }
   },

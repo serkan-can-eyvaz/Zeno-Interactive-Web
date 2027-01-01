@@ -19,7 +19,17 @@ object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; 
   kendi bootstrap script'lerine uygular, JSON-LD `<script>` etiketi de aynı nonce'u alır (`components/seo/JsonLd.tsx`).
 - `style-src` içindeki `'unsafe-inline'` React'in `style={{…}}` çıktısı için gereklidir (ör. `--rise-delay`).
   Harici stil kaynağına izin verilmez.
+- **Tema (REV03, varsayılan Light — REV04) satır içi script kullanmaz:** tema tercihi `zeno-theme`
+  çerezinden sunucuda (`cookies()`) okunur ve `<html data-theme>` SSR'de doğru üretilir (çerez yoksa
+  / geçersizse `light`); CSP nonce'u veya `script-src` politikası değişmemiştir. İstemci tarafı tema
+  durumu yalnızca harici Next.js paketindedir. Logo animasyonu tamamen CSS'tir; türetilmiş kenar
+  maskesi aynı origin'den (`img-src 'self'`) servis edilen statik bir PNG'dir.
 - `img-src` yalnızca aynı origin'i kapsar (`next/image` optimize edici + `data:`/`blob:`).
+- **Sinematik intro (REV05) satır içi script kullanmaz:** oturum işareti sunucuda okunabilen
+  oturumluk birinci taraf çerezle (`zeno-intro-seen`; `Max-Age` yok, `Path=/`, `SameSite=Lax`,
+  HTTPS'te `Secure`) ve tarayıcıda `sessionStorage` ile tutulur; `<html data-intro-active>` SSR'de
+  üretilir. Chrome, anahtarlar ve CSP nonce'u değişmemiştir; intro videosu aynı origin'den
+  `media-src 'self'` kapsamında servis edilir, üçüncü taraf istek/izleme yoktur.
 - Not: nonce'lu CSP sayfaları dinamik SSR yapar (`ƒ /[locale]`). Bu, spec'teki "SSR veya uygun
   statik ön üretim" seçeneğine uygundur. İleride tam statik ön üretim (CDN) gerekirse CSP
   `next.config.ts` içinde hash tabanlı sabit politikaya taşınabilir.
@@ -54,7 +64,11 @@ Statik dosya önbelleği: `/assets/*` 1 gün + `stale-while-revalidate`; `/fonts
 - Dış bağlantılar (Steam, sosyal medya) `target="_blank" rel="noopener noreferrer"` ile açılır.
 - Sosyal medya URL'leri yalnızca `https://` şemasıyla ve env üzerinden eklenir
   (`src/config/social.config.ts`); doğrulanmamışsa hiç render edilmez.
-- Sitede kullanıcı verisi toplayan form, çerez, analitik veya üçüncü taraf izleme betiği yoktur.
+- Sitede kullanıcı verisi toplayan form, analitik veya üçüncü taraf izleme betiği yoktur. Tek çerez
+  birinci taraf, işlevsel tercih çerezidir: `zeno-theme` (`dark` / `light`, 1 yıl, `SameSite=Lax`,
+  HTTPS'te `Secure`; yalnızca SSR'de doğru temayı çizmek için okunur, izleme amacı taşımaz; yoksa
+  varsayılan `light`'tır).
+  Aynı tercihin bir yansıması `localStorage` içinde tutulur.
 - Backend/API yoktur; bu fazda sunucu tarafı yüzey yalnızca SSR + `next/image` optimize edicidir.
 
 ## Ortam değişkenleri ve sırlar

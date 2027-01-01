@@ -38,5 +38,7 @@ export async function FeaturedGames() {
     });
   }
 
-  return <GameCarousel items={items} kicker={t('kicker')} intro={t('intro')} />;
+  return (
+    <GameCarousel items={items} kicker={t('kicker')} heading={t('heading')} intro={t('intro')} />
+  );
 }

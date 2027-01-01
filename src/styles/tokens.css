@@ -3,10 +3,27 @@
    Brand palette and typography are exposed as CSS Custom Properties and mapped
    into Tailwind v4 via `@theme` so utilities (`bg-background`, `text-primary`,
    `font-display`, …) and plain CSS share the exact same source of truth.
+
+   Theme system (ZENO-WEB-001-REV03, Light default since REV04)
+   ------------------------------------------------------------
+   The active theme is `data-theme="dark" | "light"` on <html>, rendered during SSR
+   from the `zeno-theme` cookie in `[locale]/layout.tsx` (no inline script; default
+   `light`, OS colour scheme is never consulted). Every colour below is a semantic
+   token overridden per theme — components never hard-code a theme colour. The
+   `@theme` / `:root` block keeps the dark palette as the base: it is what dark
+   islands and explicit `data-theme="dark"` resolve to.
+
+   `[data-surface='dark']` marks a "dark island": a subtree that stays dark in both
+   themes because it sits on artwork (hero, game cards, culture visual, footer).
+   It re-declares the full dark palette locally, so the same utilities resolve to
+   the dark values there. Tokens that must follow the *page* theme even inside an
+   island (`--color-hero-fade`, `--color-footer`) are declared only at root level.
    ========================================================================== */
 
 @theme {
-  /* Brand palette — do not edit without updating docs/architecture/overview.md */
+  /* Brand palette — DARK defaults (also generate the Tailwind colour utilities).
+     Light overrides live in `html[data-theme='light']` below.
+     Do not edit without updating docs/architecture/overview.md */
   --color-background: #080a0d;
   --color-surface: #101318;
   --color-surface-elevated: #171b21;
@@ -16,46 +33,164 @@
   --color-text-secondary: #b0b4bd;
   --color-border: #292e36;
 
+  /* REV03 semantic surfaces */
+  --color-background-alt: #090b0f;
+  --color-footer: #07090c;
+  --color-on-primary: #ffffff;
+
   /* Typography */
   --font-display:
     'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Large-screen breakpoint (4K / QHD targets) */
+  /* Large-screen breakpoint (QHD / ultra-wide targets) */
   --breakpoint-3xl: 1920px;
 }
 
-:root {
-  color-scheme: dark;
+/* --------------------------------------------------------------------------
+   Layout / motion (theme-independent)
+   -------------------------------------------------------------------------- */
 
-  /* Layout */
-  --header-height: 5.25rem;
-  --container-max: 1472px;
-  --container-pad: clamp(1.25rem, 4.5vw, 3.5rem);
-  --section-space: clamp(4.5rem, 8vw, 8.5rem);
+:root {
+  /* Layout — REV01: wider frame, ~6.4% horizontal outer margin on desktop.
+     At 1920px: 123px margin each side (6.4%); content stays capped on ultra-wide. */
+  --header-height: clamp(4.25rem, 1.5vw + 2.75rem, 5.5rem);
+  --container-max: 2880px;
+  --container-pad: clamp(1.25rem, 5vw, 2.5rem);
+  --section-space: clamp(3.25rem, 4.5vw, 5.5rem);
+
+  /* Hero — first-screen budget at 16:9 (visual targets, not fixed px):
+     header ≈ 6–7% · hero ≈ 47% · featured games (REV06, expanded) ≈ 31–35% of 1920×1080 */
+  --hero-height: clamp(400px, 47vh, 760px);
+  --hero-frame: calc(var(--header-height) + var(--hero-height));
+  /* Desktop hero artwork frame: right-anchored, 68vw wide, capped so the 16:9 artwork
+     is never cropped vertically by more than 20% (big Z top/bottom always intact).
+     2.22 = 16/9 ÷ 0.8. Used by `.hero-art-frame` at ≥1024px only. */
+  --hero-art-width: min(68vw, calc(var(--hero-frame) * 2.22));
 
   /* Motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in-out-soft: cubic-bezier(0.45, 0, 0.55, 1);
   --duration-fast: 160ms;
   --duration-base: 260ms;
   --duration-slow: 600ms;
+  /* Theme switch cross-fade (250–350 ms target) */
+  --duration-theme: 320ms;
 
-  /* Angled game card geometry */
-  --card-slant: clamp(16px, 2vw, 30px);
-  --card-height: clamp(200px, 15.5vw, 268px);
+  /* Angled game card geometry — REV06 cinematic showcase
+     (1920×1080 target ≈ 330 px card height, section ≈ 480–550 px total). */
+  --card-slant: clamp(16px, 1.5vw, 30px);
+  --card-height: clamp(240px, 17vw, 330px);
   --card-border: 1.5px;
+}
+
+/* --------------------------------------------------------------------------
+   DARK palette — default root theme + dark islands (artwork-backed subtrees)
+   -------------------------------------------------------------------------- */
+
+:root,
+[data-surface='dark'],
+.site-header[data-over-hero='true'] {
+  color-scheme: dark;
+
+  --color-background: #080a0d;
+  --color-surface: #101318;
+  --color-surface-elevated: #171b21;
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: #b0b4bd;
+  --color-border: #292e36;
+  --color-primary: #e52330;
+  --color-primary-hover: #ff3945;
+  --color-background-alt: #090b0f;
+  --color-on-primary: #ffffff;
+  /* Islands inherit the dark-surface text colour, never the page-level light one */
+  color: var(--color-text-primary);
 
   /* Derived brand helpers */
+  --color-text-emphasis: #ffffff;
   --color-primary-soft: rgb(229 35 48 / 0.14);
   --color-primary-glow: rgb(229 35 48 / 0.42);
   --color-header-scrolled: rgb(8 10 13 / 0.92);
-  --hero-artwork-height: clamp(560px, 46vw, 700px);
+  --color-control-bg: rgb(16 19 24 / 0.75);
+  --color-btn-secondary-border: rgb(245 245 245 / 0.28);
+  --color-btn-secondary-bg: rgb(16 19 24 / 0.55);
+  --color-btn-secondary-bg-hover: rgb(245 245 245 / 0.08);
+  /* Text over artwork (independent of the page theme) */
+  --color-on-media-muted: #c9ccd4;
+  /* Native UI */
+  --color-scrollbar-thumb: #292e36;
+  --color-scrollbar-track: #080a0d;
+  --color-selection-bg: #e52330;
+  --color-selection-fg: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   LIGHT palette — not an inversion: soft greys, anthracite text, deeper red,
+   and a dark brand surface for the footer. The hero artwork itself is unchanged.
+   -------------------------------------------------------------------------- */
+
+html[data-theme='light'] {
+  color-scheme: light;
+
+  --color-background: #f0f1f3;
+  --color-surface: #e5e7eb;
+  --color-surface-elevated: #fafafb;
+  --color-text-primary: #14171c;
+  --color-text-secondary: #505762;
+  --color-border: #cdd1d8;
+  --color-primary: #c91d2b;
+  --color-primary-hover: #e52330;
+  --color-background-alt: #e8eaee;
+  --color-on-primary: #ffffff;
+
+  --color-text-emphasis: #14171c;
+  --color-primary-soft: rgb(201 29 43 / 0.1);
+  --color-primary-glow: rgb(201 29 43 / 0.3);
+  --color-header-scrolled: rgb(240 241 243 / 0.92);
+  --color-control-bg: rgb(250 250 251 / 0.92);
+  --color-btn-secondary-border: rgb(20 23 28 / 0.24);
+  --color-btn-secondary-bg: rgb(250 250 251 / 0.65);
+  --color-btn-secondary-bg-hover: rgb(20 23 28 / 0.06);
+  --color-on-media-muted: #c9ccd4;
+  --color-scrollbar-thumb: #b6bcc7;
+  --color-scrollbar-track: #f0f1f3;
+  --color-selection-bg: #c91d2b;
+  --color-selection-fg: #ffffff;
+
+  /* Page-level tokens (declared only here / on :root — never on dark islands):
+     the footer stays a dark brand surface, and the hero artwork's bottom edge blends
+     into the *current page* background so the dark hero meets the light sections softly. */
+  --color-footer: #15181e;
+  --color-hero-fade: #f0f1f3;
+}
+
+:root {
+  --color-hero-fade: #080a0d;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --container-pad: clamp(2rem, 6.4vw, 12rem);
+  }
 }
 
 @media (max-width: 1023px) {
   :root {
-    --header-height: 4.5rem;
-    --card-height: 200px;
+    --header-height: 4rem;
+  }
+}
+
+/* Mobile / tablet card heights stay fluid but tall enough that title, description, platforms
+   and status never collide with the clipped card geometry (REV06). */
+@media (max-width: 639px) {
+  :root {
+    --card-height: clamp(280px, 76vw, 340px);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  :root {
+    --card-height: clamp(260px, 40vw, 310px);
   }
 }

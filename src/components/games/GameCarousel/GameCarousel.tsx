@@ -5,12 +5,14 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { GameCard } from '@/components/games/GameCard/GameCard';
 import { Container } from '@/components/ui/Container';
+import { SectionLabel } from '@/components/ui/SectionLabel';
 import { cn } from '@/lib/utils';
 import type { CarouselItem } from '@/types/game';
 
 interface GameCarouselProps {
   items: CarouselItem[];
   kicker: string;
+  heading: string;
   intro: string;
 }
 
@@ -23,12 +25,13 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Horizontal, snap-based game showcase.
- * - Cards fill the row when there are few and scroll horizontally when there are many.
- * - Arrow buttons and dots are only rendered while the track actually overflows.
+ * Cinematic game showcase (REV06).
+ * - Section header at the top: red kicker, strong heading and short intro; carousel controls
+ *   sit at the top-right only while the track actually overflows.
+ * - One full-width row of large angled cards underneath (no separate left title column).
  * - Native touch swipe, keyboard arrows, Home/End, and reduced-motion aware smooth scrolling.
  */
-export function GameCarousel({ items, kicker, intro }: GameCarouselProps) {
+export function GameCarousel({ items, kicker, heading, intro }: GameCarouselProps) {
   const t = useTranslations('games');
   const trackRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef(0);
@@ -131,8 +134,8 @@ export function GameCarousel({ items, kicker, intro }: GameCarouselProps) {
   };
 
   const renderControls = (className?: string) => (
-    <div className={cn('flex-col gap-5', className)}>
-      <div className="flex items-center gap-3">
+    <div className={cn('items-center gap-4', className)}>
+      <div className="flex items-center gap-2">
         <button
           type="button"
           className="carousel-arrow"
@@ -172,47 +175,50 @@ export function GameCarousel({ items, kicker, intro }: GameCarouselProps) {
     <section
       id="games"
       aria-labelledby="games-heading"
-      className="reveal relative border-t border-border/70 bg-background py-[var(--section-space)]"
+      className="reveal relative border-t border-border/70 bg-background-alt py-[clamp(1.5rem,2vw,2.25rem)]"
     >
       <Container>
-        <div className="grid gap-8 lg:grid-cols-[minmax(180px,220px)_minmax(0,1fr)] lg:items-start lg:gap-10 xl:grid-cols-[minmax(200px,240px)_minmax(0,1fr)] xl:gap-12">
-          <div className="flex flex-col gap-5 self-center">
-            <h2 id="games-heading" className="section-label max-w-[15rem]">
-              {kicker}
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div className="max-w-3xl min-w-0">
+            <SectionLabel>{kicker}</SectionLabel>
+            <h2
+              id="games-heading"
+              className="mt-2.5 font-display text-[clamp(1.75rem,2.6vw,2.75rem)] leading-[1.05] font-bold tracking-[-0.025em] text-text-primary"
+            >
+              {heading}
             </h2>
-            <p className="max-w-md text-sm leading-relaxed text-text-secondary xl:max-w-[16rem]">
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-base">
               {intro}
             </p>
-            {overflowing && renderControls('hidden lg:flex')}
           </div>
 
-          <div className="min-w-0">
-            <div
-              ref={trackRef}
-              role="region"
-              aria-roledescription="carousel"
-              aria-label={t('carousel.label')}
-              tabIndex={0}
-              onScroll={handleScroll}
-              onKeyDown={handleKeyDown}
-              className={cn(
-                'no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1',
-                'mx-[calc(var(--container-pad)*-1)] scroll-pl-[var(--container-pad)] px-[var(--container-pad)]',
-                'lg:mx-0 lg:scroll-pl-0 lg:gap-5 lg:px-0',
-              )}
-            >
-              {items.map((item, index) => (
-                <GameCard key={item.id} item={item} index={index} total={items.length} />
-              ))}
-            </div>
-
-            {overflowing && (
-              <div className="mt-6 flex items-center justify-between gap-4 lg:hidden">
-                {renderControls('flex')}
-              </div>
-            )}
-          </div>
+          {overflowing && renderControls('hidden shrink-0 lg:flex')}
         </div>
+
+        <div
+          ref={trackRef}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={t('carousel.label')}
+          tabIndex={0}
+          onScroll={handleScroll}
+          onKeyDown={handleKeyDown}
+          className={cn(
+            'mt-6 no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-1 lg:mt-7 lg:gap-6',
+            'mx-[calc(var(--container-pad)*-1)] scroll-pl-[var(--container-pad)] px-[var(--container-pad)]',
+            'lg:mx-0 lg:scroll-pl-0 lg:px-0',
+          )}
+        >
+          {items.map((item, index) => (
+            <GameCard key={item.id} item={item} index={index} total={items.length} />
+          ))}
+        </div>
+
+        {overflowing && (
+          <div className="mt-5 flex items-center justify-center lg:hidden">
+            {renderControls('flex')}
+          </div>
+        )}
       </Container>
     </section>
   );

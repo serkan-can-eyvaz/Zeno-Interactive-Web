@@ -3,29 +3,12 @@ import {
   BadgeCheck,
   Cpu,
   Eye,
-  Gamepad2,
   GraduationCap,
   Handshake,
   HeartHandshake,
-  Infinity as InfinityIcon,
-  Layers,
   Lightbulb,
   Sprout,
-  Users,
 } from 'lucide-react';
-
-export interface Principle {
-  key: 'creativeGames' | 'deepGameplay' | 'playerFirst' | 'lastingWorlds';
-  icon: LucideIcon;
-}
-
-/** Four studio principles (reference: lower section of the homepage). */
-export const studioPrinciples: readonly Principle[] = [
-  { key: 'creativeGames', icon: Gamepad2 },
-  { key: 'deepGameplay', icon: Layers },
-  { key: 'playerFirst', icon: Users },
-  { key: 'lastingWorlds', icon: InfinityIcon },
-];
 
 export interface CulturePillar {
   key:

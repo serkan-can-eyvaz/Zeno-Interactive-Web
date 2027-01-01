@@ -13,6 +13,7 @@
     scroll-padding-top: calc(var(--header-height) + 0.75rem);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
   }
 
   body {
@@ -39,8 +40,8 @@
   }
 
   ::selection {
-    background-color: var(--color-primary);
-    color: #fff;
+    background-color: var(--color-selection-bg);
+    color: var(--color-selection-fg);
   }
 
   :focus-visible {
@@ -96,7 +97,7 @@
     padding: 0.75rem 1.25rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: #fff;
+    color: var(--color-on-primary);
     transition: transform var(--duration-fast) var(--ease-standard);
   }
 
@@ -171,63 +172,641 @@
   }
 }
 
-@keyframes hero-artwork-in {
-  from {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .hero-rise {
   animation: hero-rise 0.75s var(--ease-out-expo) both;
   animation-delay: var(--rise-delay, 0ms);
 }
 
-.hero-artwork-in {
-  animation: hero-artwork-in 1.1s var(--ease-out-expo) both;
-  animation-delay: 160ms;
-}
-
-/* Controlled light sweep on the brand "Z" geometry. */
-@keyframes mark-sweep {
-  0%,
-  58% {
-    background-position: 140% 50%;
+/* Reduced motion: show the final state immediately — no entrance animations, no scroll reveals,
+   no logo reflection. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .reveal {
+    animation: none;
   }
-  88%,
-  100% {
-    background-position: -40% 50%;
+
+  .brand-logo__layer::before {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }
 
-/* Translucent "glass" veil of the brand mark — the artwork stays visible through it. */
-.hero-mark {
-  background: url('/assets/brand/symbols/zeno-mark-white.png') center / contain no-repeat;
-  opacity: 0.3;
-  mix-blend-mode: screen;
+/* ==========================================================================
+   Theme system (ZENO-WEB-001-REV03)
+   --------------------------------------------------------------------------
+   Colours come from `src/styles/tokens.css` (`data-theme` on <html>). When the visitor
+   switches theme, `ThemeProvider` adds `.theme-transition` to <html> for ~320 ms so only
+   colour-ish properties cross-fade: no `transition: all`, no image filters, no layout
+   properties, nothing that could move the page or reset component state.
+   ========================================================================== */
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color var(--duration-theme) var(--ease-standard),
+    color var(--duration-theme) var(--ease-standard),
+    border-color var(--duration-theme) var(--ease-standard),
+    box-shadow var(--duration-theme) var(--ease-standard),
+    text-decoration-color var(--duration-theme) var(--ease-standard) !important;
+  transition-delay: 0s !important;
 }
 
-.hero-mark-sweep {
-  background-image: linear-gradient(
-    108deg,
-    transparent 42%,
-    rgb(255 255 255 / 0.5) 50%,
-    rgb(255 255 255 / 0.12) 54%,
-    transparent 58%
+/* Theme toggle — Moon (dark) / Sun (light) cross-fade, controlled 250 ms. */
+.theme-toggle__icon {
+  transition:
+    opacity 250ms var(--ease-standard),
+    transform 250ms var(--ease-out-expo);
+}
+
+.theme-toggle__icon--active {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.theme-toggle__icon--idle {
+  opacity: 0;
+  transform: rotate(-70deg) scale(0.55);
+}
+
+/* ==========================================================================
+   Zeno Interactive logo — Premium Metallic Specular Reflection (REV04)
+   --------------------------------------------------------------------------
+   Layer 01 · Base logo: the original `zeno-logo-white.png` is used only as an alpha mask;
+   the glyph colour (`--logo-glyph`) is painted through it. Geometry and typography are
+   never redrawn.
+
+   Layers 02–05 · Reflection beams: decorative children inside `.brand-logo`, so the
+   parent's mask clips every pixel to the logo's visible area — the light can never leave
+   the logo, never bloom outside it. Each beam is a soft gradient on `::before` that only
+   animates `transform` + `opacity`:
+     broad → Layer 02 wide, low-intensity metallic body (leads the light, mild pre-illumination)
+     spec  → Layer 03 narrow platinum core (sits at the gradient centre, 2% of logo width later)
+     edge  → Layer 04 glint restricted to the sharp Z edges: masked by the derived
+             `zeno-logo-edge-mask.png` (alpha-derived in scripts/derive-logo-mask.mjs),
+             gradient centre 3% later than the core. It never outlines the whole logo.
+     falloff → Layer 05 is the opacity envelope inside the keyframes (soft ramp-in → peak →
+               natural decay back to the untouched base glyph, no hard cut).
+
+   Regional response (§6): the three lockup regions are clipped with pixel-exact rectangles
+   placed in transparent gaps of the original artwork (source columns 282–325 px → x 31.25%;
+   rows 153–179 px → y 67.5%), all reacting to the same beam angle (30°), palette and clock:
+     .brand-logo__fx--z     Z symbol         strong metallic body + specular + edge glint
+     .brand-logo__fx--zeno  ZENO wordmark    balanced transition (≈0.66 / 0.55 strength)
+     .brand-logo__fx--inter INTERACTIVE      lowest dose (≈0.40 / 0.30) to keep small letters crisp
+
+   Timing (§10): one pass lasts 2.4 s and is mapped to 16% of the 15 s loop
+   (cycle% = pass% × 0.16). Pass fractions: 0–15% light approaches · 15–40% Z catches the
+   light · 40–75% light travels through ZENO · 75–90% controlled final reflection on
+   INTERACTIVE · 90–100% natural falloff. Automatic loop: first pass 1.2 s after mount,
+   then every 15 s. Hover / keyboard focus / theme change add `data-sweep="true"`, which
+   swaps the loop animation for the one-shot (same keyframes, no delay, single run) so a
+   second animation is never stacked on an active one.
+   `data-paused="true"` (tab hidden) pauses every layer; `prefers-reduced-motion` removes
+   the animation entirely.
+
+   Tone palettes (§7–§9) — chosen per actual header surface, not just per global theme:
+     data-tone="light" → white glyph on dark surfaces: cool steel shading + platinum core
+     data-tone="dark"  → anthracite glyph on light surfaces: silver body + controlled
+                         platinum core (dark metal, never blown out to full white)
+   ========================================================================== */
+
+.brand-logo {
+  --logo-glyph: #ffffff;
+  /* tone="light": white/silver base glyph on dark surfaces (hero, footer, dark chrome) */
+  --logo-grad-broad: linear-gradient(
+    90deg,
+    rgb(156 184 224 / 0) 18%,
+    rgb(156 184 224 / 0.26) 38%,
+    rgb(200 217 242 / 0.2) 48%,
+    rgb(156 184 224 / 0.26) 58%,
+    rgb(156 184 224 / 0) 78%
   );
-  background-repeat: no-repeat;
-  background-size: 260% 100%;
-  background-position: 140% 50%;
-  -webkit-mask: url('/assets/brand/symbols/zeno-mark-white.png') center / contain no-repeat;
-  mask: url('/assets/brand/symbols/zeno-mark-white.png') center / contain no-repeat;
-  animation: mark-sweep 8s var(--ease-standard) infinite;
-  animation-delay: 1.4s;
-  mix-blend-mode: screen;
+  --logo-grad-spec: linear-gradient(
+    90deg,
+    rgb(198 218 246 / 0) 32%,
+    rgb(198 218 246 / 0.42) 43%,
+    rgb(255 255 255 / 0.98) 50%,
+    rgb(198 218 246 / 0.42) 57%,
+    rgb(198 218 246 / 0) 68%
+  );
+  --logo-grad-edge: linear-gradient(
+    90deg,
+    rgb(220 232 250 / 0) 34%,
+    rgb(220 232 250 / 0.55) 45%,
+    rgb(255 255 255 / 1) 53%,
+    rgb(220 232 250 / 0.55) 61%,
+    rgb(220 232 250 / 0) 72%
+  );
+
+  position: relative;
+  display: inline-block;
+  flex: none;
+  aspect-ratio: 960 / 246;
+  background-color: var(--logo-glyph);
+  -webkit-mask-image: url('/assets/brand/logos/zeno-logo-white.png');
+  mask-image: url('/assets/brand/logos/zeno-logo-white.png');
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.brand-logo[data-tone='dark'] {
+  --logo-glyph: #14171c;
+  /* tone="dark": anthracite base glyph on light surfaces (silver sheen, never pure white) */
+  --logo-grad-broad: linear-gradient(
+    90deg,
+    rgb(202 210 222 / 0) 18%,
+    rgb(202 210 222 / 0.34) 38%,
+    rgb(232 237 246 / 0.3) 48%,
+    rgb(202 210 222 / 0.34) 58%,
+    rgb(202 210 222 / 0) 78%
+  );
+  --logo-grad-spec: linear-gradient(
+    90deg,
+    rgb(222 229 241 / 0) 32%,
+    rgb(222 229 241 / 0.45) 43%,
+    rgb(246 249 253 / 0.86) 50%,
+    rgb(222 229 241 / 0.45) 57%,
+    rgb(222 229 241 / 0) 68%
+  );
+  --logo-grad-edge: linear-gradient(
+    90deg,
+    rgb(230 237 248 / 0) 34%,
+    rgb(230 237 248 / 0.5) 45%,
+    rgb(252 253 255 / 0.95) 53%,
+    rgb(230 237 248 / 0.5) 61%,
+    rgb(230 237 248 / 0) 72%
+  );
+}
+
+/* Region wrappers — pixel-exact clips inside the transparent gaps of the original artwork. */
+.brand-logo__fx {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
+}
+
+.brand-logo__fx--z {
+  --fx-broad: 1;
+  --fx-spec: 1;
+  --fx-edge: 1;
+
+  clip-path: inset(0 68.75% 0 0);
+}
+
+.brand-logo__fx--zeno {
+  --fx-broad: 0.66;
+  --fx-spec: 0.55;
+
+  clip-path: inset(0 0 32.5% 31.25%);
+}
+
+.brand-logo__fx--inter {
+  --fx-broad: 0.4;
+  --fx-spec: 0.3;
+
+  clip-path: inset(67.5% 0 0 31.25%);
+}
+
+/* Layer wrappers — the static opacity is the per-region dose (layers never exceed the logo). */
+.brand-logo__layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.brand-logo__layer--broad {
+  opacity: var(--fx-broad, 1);
+}
+
+.brand-logo__layer--spec {
+  opacity: var(--fx-spec, 1);
+}
+
+.brand-logo__layer--edge {
+  opacity: var(--fx-edge, 0);
+  /* Derived from the original alpha channel: only the sharp edges of the Z survive here. */
+  -webkit-mask-image: url('/assets/brand/logos/zeno-logo-edge-mask.png');
+  mask-image: url('/assets/brand/logos/zeno-logo-edge-mask.png');
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* The tilted light beam. 100% wide × 220% tall, rotated 30°, translated in whole logo widths. */
+.brand-logo__layer::before {
+  content: '';
+  position: absolute;
+  inset: -60% 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: translate3d(-80%, 0, 0) rotate(30deg);
+  will-change: transform, opacity;
+}
+
+.brand-logo__layer--broad::before {
+  background-image: var(--logo-grad-broad);
+}
+
+.brand-logo__layer--spec::before {
+  background-image: var(--logo-grad-spec);
+}
+
+.brand-logo__layer--edge::before {
+  background-image: var(--logo-grad-edge);
+}
+
+/* Automatic loop — 15 s cycle; the pass itself is the first 16% (2.4 s), first pass at 1.2 s. */
+.brand-logo__fx--z .brand-logo__layer::before {
+  animation: logo-reflection-z-loop 15s linear 1.2s infinite;
+}
+
+.brand-logo__fx--zeno .brand-logo__layer::before {
+  animation: logo-reflection-zeno-loop 15s linear 1.2s infinite;
+}
+
+.brand-logo__fx--inter .brand-logo__layer::before {
+  animation: logo-reflection-inter-loop 15s linear 1.2s infinite;
+}
+
+/* Loop keyframes: cycle% = pass% × 0.16, then idle (opacity 0) until 100%. */
+@keyframes logo-reflection-z-loop {
+  0% {
+    opacity: 0;
+    transform: translate3d(-80%, 0, 0) rotate(30deg);
+  }
+  2% {
+    opacity: 0.5;
+    transform: translate3d(-55%, 0, 0) rotate(30deg);
+  }
+  3% {
+    opacity: 0.85;
+    transform: translate3d(-34%, 0, 0) rotate(30deg);
+  }
+  5% {
+    opacity: 1;
+    transform: translate3d(4%, 0, 0) rotate(30deg);
+  }
+  7% {
+    opacity: 0.92;
+    transform: translate3d(44%, 0, 0) rotate(30deg);
+  }
+  9% {
+    opacity: 0.42;
+    transform: translate3d(74%, 0, 0) rotate(30deg);
+  }
+  11%,
+  100% {
+    opacity: 0;
+    transform: translate3d(90%, 0, 0) rotate(30deg);
+  }
+}
+
+@keyframes logo-reflection-zeno-loop {
+  0%,
+  2%,
+  3% {
+    opacity: 0;
+    transform: translate3d(12%, 0, 0) rotate(30deg);
+  }
+  5% {
+    opacity: 0;
+    transform: translate3d(14%, 0, 0) rotate(30deg);
+  }
+  7% {
+    opacity: 0.8;
+    transform: translate3d(32%, 0, 0) rotate(30deg);
+  }
+  9% {
+    opacity: 1;
+    transform: translate3d(58%, 0, 0) rotate(30deg);
+  }
+  11% {
+    opacity: 0.95;
+    transform: translate3d(84%, 0, 0) rotate(30deg);
+  }
+  13% {
+    opacity: 0.45;
+    transform: translate3d(108%, 0, 0) rotate(30deg);
+  }
+  15%,
+  100% {
+    opacity: 0;
+    transform: translate3d(126%, 0, 0) rotate(30deg);
+  }
+}
+
+@keyframes logo-reflection-inter-loop {
+  0%,
+  2%,
+  3%,
+  5% {
+    opacity: 0;
+    transform: translate3d(14%, 0, 0) rotate(30deg);
+  }
+  7% {
+    opacity: 0;
+    transform: translate3d(18%, 0, 0) rotate(30deg);
+  }
+  9% {
+    opacity: 0;
+    transform: translate3d(22%, 0, 0) rotate(30deg);
+  }
+  11% {
+    opacity: 0.6;
+    transform: translate3d(38%, 0, 0) rotate(30deg);
+  }
+  13% {
+    opacity: 1;
+    transform: translate3d(68%, 0, 0) rotate(30deg);
+  }
+  15% {
+    opacity: 0.6;
+    transform: translate3d(98%, 0, 0) rotate(30deg);
+  }
+  16%,
+  100% {
+    opacity: 0;
+    transform: translate3d(108%, 0, 0) rotate(30deg);
+  }
+}
+
+/* One-shot keyframes — identical choreography expressed in pass % (100% = 2.4 s). */
+@keyframes logo-reflection-z-once {
+  0% {
+    opacity: 0;
+    transform: translate3d(-80%, 0, 0) rotate(30deg);
+  }
+  12.5% {
+    opacity: 0.5;
+    transform: translate3d(-55%, 0, 0) rotate(30deg);
+  }
+  18.75% {
+    opacity: 0.85;
+    transform: translate3d(-34%, 0, 0) rotate(30deg);
+  }
+  31.25% {
+    opacity: 1;
+    transform: translate3d(4%, 0, 0) rotate(30deg);
+  }
+  43.75% {
+    opacity: 0.92;
+    transform: translate3d(44%, 0, 0) rotate(30deg);
+  }
+  56.25% {
+    opacity: 0.42;
+    transform: translate3d(74%, 0, 0) rotate(30deg);
+  }
+  68.75%,
+  100% {
+    opacity: 0;
+    transform: translate3d(90%, 0, 0) rotate(30deg);
+  }
+}
+
+@keyframes logo-reflection-zeno-once {
+  0%,
+  12.5%,
+  18.75% {
+    opacity: 0;
+    transform: translate3d(12%, 0, 0) rotate(30deg);
+  }
+  31.25% {
+    opacity: 0;
+    transform: translate3d(14%, 0, 0) rotate(30deg);
+  }
+  43.75% {
+    opacity: 0.8;
+    transform: translate3d(32%, 0, 0) rotate(30deg);
+  }
+  56.25% {
+    opacity: 1;
+    transform: translate3d(58%, 0, 0) rotate(30deg);
+  }
+  68.75% {
+    opacity: 0.95;
+    transform: translate3d(84%, 0, 0) rotate(30deg);
+  }
+  81.25% {
+    opacity: 0.45;
+    transform: translate3d(108%, 0, 0) rotate(30deg);
+  }
+  93.75%,
+  100% {
+    opacity: 0;
+    transform: translate3d(126%, 0, 0) rotate(30deg);
+  }
+}
+
+@keyframes logo-reflection-inter-once {
+  0%,
+  12.5%,
+  18.75%,
+  31.25% {
+    opacity: 0;
+    transform: translate3d(14%, 0, 0) rotate(30deg);
+  }
+  43.75% {
+    opacity: 0;
+    transform: translate3d(18%, 0, 0) rotate(30deg);
+  }
+  56.25% {
+    opacity: 0;
+    transform: translate3d(22%, 0, 0) rotate(30deg);
+  }
+  68.75% {
+    opacity: 0.6;
+    transform: translate3d(38%, 0, 0) rotate(30deg);
+  }
+  81.25% {
+    opacity: 1;
+    transform: translate3d(68%, 0, 0) rotate(30deg);
+  }
+  93.75% {
+    opacity: 0.6;
+    transform: translate3d(98%, 0, 0) rotate(30deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(108%, 0, 0) rotate(30deg);
+  }
+}
+
+/* One-shot pass: hover / focus / theme change (`data-sweep`) — replaces the loop, never stacks. */
+.brand-logo[data-sweep='true'] .brand-logo__fx--z .brand-logo__layer::before {
+  animation: logo-reflection-z-once 2.4s linear both;
+}
+
+.brand-logo[data-sweep='true'] .brand-logo__fx--zeno .brand-logo__layer::before {
+  animation: logo-reflection-zeno-once 2.4s linear both;
+}
+
+.brand-logo[data-sweep='true'] .brand-logo__fx--inter .brand-logo__layer::before {
+  animation: logo-reflection-inter-once 2.4s linear both;
+}
+
+/* Tab hidden → pause every layer (loop or one-shot). Declared after the sweep rules and with the
+   same specificity so play-state stays paused during a hover/theme pass too. */
+.brand-logo[data-paused='true'] .brand-logo__fx .brand-logo__layer::before {
+  animation-play-state: paused;
+}
+
+/* Cinematic intro (REV05): while the intro layer covers the page (`data-intro-active`
+   on <html>, server-rendered from the session marker), the REV04 reflection holds still —
+   animations are paused at t=0 of the 1.2 s delay, so no pass runs behind the video. When the
+   intro has finished the attribute is removed and the header logo starts with its normal
+   1.2 s first-pass timing. Same specificity family as the sweep/paused rules, declared last. */
+html[data-intro-active='true'] body .brand-logo .brand-logo__fx .brand-logo__layer::before {
+  animation-play-state: paused;
+}
+
+/* ==========================================================================
+   Hero — single integrated artwork composition (ZENO-WEB-001-REV02)
+   --------------------------------------------------------------------------
+   One approved artwork is the entire hero background:
+     1. dark section base
+     2. `.hero-art-frame` → the artwork (`hero-zeno-2k.webp`), a single <img> layer;
+        its own Z geometry, castle, waterfalls, knight and red leaves are part of the
+        image — nothing is drawn, masked or animated over it, and no second Z exists
+     3. `.hero-scrim` → light readability gradients only (left copy side, thin top /
+        bottom blends); the right side of the artwork is never darkened
+     4. real HTML copy (Container, above everything)
+   Desktop (lg + landscape, aspect ≥ 5/4): the frame is right-anchored inside the hero
+   stage (behind the transparent header) and the left edge of the frame fades into the
+   page background, so narrower desktop viewports crop only the artwork's own dark left
+   region (object-position x = 100%). Portrait / tall tablets and mobile: the copy sits
+   on the dark background and the complete 16:9 artwork follows below it at full width.
+   ========================================================================== */
+
+.hero-section {
+  padding-top: var(--header-height);
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 2rem 2.25rem;
+}
+
+.hero-copy__inner {
+  max-width: 42rem;
+}
+
+@media (min-width: 640px) {
+  .hero-copy {
+    padding-block: 3rem;
+  }
+}
+
+/* The artwork itself. Focal point comes from site.config.ts. */
+.hero-art {
+  object-fit: cover;
+  object-position: var(--hero-focus-mobile, 50% 50%);
+}
+
+/* Stage. Default (mobile / portrait): in-flow 16:9 block under the copy showing the
+   complete artwork. */
+.hero-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--color-background);
+}
+
+/* Artwork frame fills the 16:9 stage by default. */
+.hero-art-frame {
+  position: absolute;
+  inset: 0;
+}
+
+/* Readability gradients — over the artwork only, never over the copy.
+   Default: thin edge blends into the section background. */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, var(--color-background) 0%, rgb(8 10 13 / 0) 8%),
+    linear-gradient(0deg, var(--color-hero-fade) 0%, rgb(8 10 13 / 0) 10%);
+}
+
+/* Desktop composition — only for landscape viewports wide enough to show the artwork
+   beside the copy without cropping the Z or the knight. */
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .hero-section {
+    padding-top: 0;
+  }
+
+  .hero-copy {
+    height: var(--hero-frame);
+    padding-block: 0;
+    padding-top: var(--header-height);
+  }
+
+  .hero-copy__inner {
+    max-width: min(46vw, 48rem);
+  }
+
+  .hero-art {
+    object-position: var(--hero-focus-desktop, 100% 46%);
+  }
+
+  /* Stage covers the whole hero section (incl. behind the sticky header). */
+  .hero-stage {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    z-index: 0;
+  }
+
+  /* Frame: right-anchored, sized by --hero-art-width, soft fade on its left edge
+     (which lies over the artwork's own dark left region). */
+  .hero-art-frame {
+    inset: 0 0 0 auto;
+    width: var(--hero-art-width);
+    -webkit-mask-image: linear-gradient(
+      to right,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0.35) 2.5%,
+      rgb(0 0 0 / 0.8) 7%,
+      #000 13%
+    );
+    mask-image: linear-gradient(
+      to right,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0.35) 2.5%,
+      rgb(0 0 0 / 0.8) 7%,
+      #000 13%
+    );
+  }
+
+  /* Left fade behind the copy (ends at 43% — before the Z starts) plus thin top /
+     bottom blends; nothing over the castle / knight side of the artwork. */
+  .hero-scrim {
+    background:
+      linear-gradient(
+        90deg,
+        var(--color-background) 0%,
+        rgb(8 10 13 / 0.88) 12%,
+        rgb(8 10 13 / 0.5) 26%,
+        rgb(8 10 13 / 0.12) 38%,
+        rgb(8 10 13 / 0) 43%
+      ),
+      linear-gradient(180deg, rgb(8 10 13 / 0.5) 0%, rgb(8 10 13 / 0) 14%),
+      linear-gradient(0deg, var(--color-hero-fade) 0%, rgb(8 10 13 / 0) 9%);
+  }
 }
 
 /* ==========================================================================
@@ -265,6 +844,18 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
+@media (min-width: 1280px) {
+  .nav-link {
+    font-size: 1rem;
+  }
+}
+
+/* Keep header text legible while it floats over the hero artwork. */
+.site-header[data-scrolled='false'] .nav-link,
+.site-header[data-scrolled='false'] .lang-switch {
+  text-shadow: 0 1px 10px rgb(8 10 13 / 0.6);
+}
+
 .nav-link::after {
   content: '';
   position: absolute;
@@ -279,7 +870,7 @@
 }
 
 .nav-link:hover {
-  color: #fff;
+  color: var(--color-text-emphasis);
 }
 
 .nav-link:hover::after,
@@ -288,7 +879,7 @@
 }
 
 .nav-link[aria-current='true'] {
-  color: #fff;
+  color: var(--color-text-emphasis);
 }
 
 .nav-link[aria-disabled='true'] {
@@ -297,62 +888,100 @@
 }
 
 /* ==========================================================================
-   Angled game cards
+   Angled game cards — cinematic showcase (REV06)
+   --------------------------------------------------------------------------
+   Geometry is unchanged (clipped parallelogram, `--card-slant`). The outer shell keeps a thin
+   brand-red edge; a clipped `::before` layer fades a stronger red edge in on hover (opacity
+   only → smooth 320 ms transition, no gradient snapping). The card's outer geometry and
+   position never move on hover: only the cover image zooms slightly and the edge brightens.
+   `--card-motion` stays within the 250–400 ms interaction window.
    ========================================================================== */
 
 .game-card {
+  --card-motion: 320ms;
   position: relative;
   height: var(--card-height);
   /* flex-basis 0 + min-width: cards fill the row when there are few and
      overflow-scroll when there are many — without any JS or layout change. */
   flex: 1 1 0%;
-  --card-min: min(82%, 340px);
+  flex-grow: 1.4;
+  --card-min: min(84%, 340px);
   min-width: var(--card-min);
   scroll-snap-align: start;
   clip-path: polygon(var(--card-slant) 0, 100% 0, calc(100% - var(--card-slant)) 100%, 0 100%);
-  background: linear-gradient(180deg, rgb(41 46 54 / 0.95), rgb(41 46 54 / 0.95)) padding-box;
+  background: linear-gradient(
+      150deg,
+      rgb(229 35 48 / 0.55) 0%,
+      rgb(41 46 54 / 0.95) 42%,
+      rgb(41 46 54 / 0.95) 100%
+    )
+    padding-box;
   padding: var(--card-border);
-  transition:
-    transform var(--duration-base) var(--ease-out-expo),
-    filter var(--duration-base) var(--ease-standard),
-    background var(--duration-base) var(--ease-standard);
+  filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.32));
+}
+
+/* Hover edge highlight (only the 1.5px padding ring is visible above the body). */
+.game-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    150deg,
+    var(--color-primary-hover) 0%,
+    rgb(229 35 48 / 0.8) 48%,
+    rgb(229 35 48 / 0.3) 100%
+  );
+  opacity: 0;
+  transition: opacity var(--card-motion) var(--ease-standard);
+  pointer-events: none;
 }
 
 .game-card[data-featured='true'] {
-  --card-min: min(88%, 560px);
-  flex-grow: 1.55;
+  --card-min: min(88%, 500px);
+  flex-grow: 2.5;
+  background: linear-gradient(
+      135deg,
+      var(--color-primary) 0%,
+      rgb(229 35 48 / 0.65) 52%,
+      rgb(41 46 54 / 0.92) 100%
+    )
+    padding-box;
+  filter: drop-shadow(0 16px 30px rgb(0 0 0 / 0.4));
 }
 
 .game-card[data-kind='upcoming'] {
-  --card-min: min(80%, 300px);
-  flex-grow: 0.85;
+  --card-min: min(80%, 320px);
+  flex-grow: 1.7;
 }
 
+/* Tablet: both starter cards fit side by side; extra games overflow into the carousel. */
 @media (min-width: 640px) {
   .game-card {
-    --card-min: min(70%, 340px);
+    --card-min: min(58%, 420px);
   }
 
   .game-card[data-featured='true'] {
-    --card-min: min(72%, 560px);
+    --card-min: min(58%, 420px);
   }
 
   .game-card[data-kind='upcoming'] {
-    --card-min: min(60%, 300px);
+    --card-min: min(38%, 280px);
   }
 }
 
+/* Desktop: one wide cinematic row; min-widths stop cards from shrinking without bound. */
 @media (min-width: 1024px) {
   .game-card {
-    --card-min: min(100%, 300px);
+    --card-min: min(100%, 320px);
   }
 
   .game-card[data-featured='true'] {
-    --card-min: min(100%, 500px);
+    --card-min: min(100%, 520px);
   }
 
   .game-card[data-kind='upcoming'] {
-    --card-min: min(100%, 270px);
+    --card-min: min(100%, 300px);
   }
 }
 
@@ -367,13 +996,21 @@
   clip-path: polygon(var(--card-slant) 0, 100% 0, calc(100% - var(--card-slant)) 100%, 0 100%);
 }
 
+/* Safe content inset: the slanted edges cut up to `--card-slant` from the left (top) and
+   right (bottom) corners, so the content keeps that distance plus breathing room on both
+   sides. Nothing is ever clipped by the parallelogram and text stays unskewed. */
+.game-card__content {
+  padding-block: clamp(0.875rem, 1.4vw, 1.5rem);
+  padding-inline: calc(var(--card-slant) + clamp(0.625rem, 1.1vw, 1.25rem));
+}
+
 .game-card__media {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 900ms var(--ease-out-expo);
+  transition: transform 360ms var(--ease-out-expo);
 }
 
 .game-card__shade {
@@ -382,47 +1019,40 @@
   background:
     linear-gradient(
       90deg,
-      rgb(8 10 13 / 0.88) 0%,
-      rgb(8 10 13 / 0.45) 48%,
-      rgb(8 10 13 / 0.05) 100%
+      rgb(8 10 13 / 0.86) 0%,
+      rgb(8 10 13 / 0.55) 48%,
+      rgb(8 10 13 / 0.08) 100%
     ),
-    linear-gradient(0deg, rgb(8 10 13 / 0.82) 0%, transparent 45%);
+    linear-gradient(0deg, rgb(8 10 13 / 0.78) 0%, transparent 46%);
   pointer-events: none;
 }
 
+.game-card[data-kind='upcoming'] .game-card__body {
+  background:
+    radial-gradient(120% 90% at 88% 8%, rgb(229 35 48 / 0.16) 0%, transparent 62%),
+    var(--color-surface);
+}
+
 .game-card[data-kind='upcoming'] .game-card__shade {
-  background: linear-gradient(160deg, rgb(23 27 33 / 0.5) 0%, rgb(8 10 13 / 0.9) 100%);
+  background: linear-gradient(155deg, rgb(23 27 33 / 0.35) 0%, rgb(8 10 13 / 0.9) 100%);
 }
 
 @media (hover: hover) {
-  .game-card:hover {
-    transform: translateY(-5px);
-    background: linear-gradient(180deg, var(--color-primary-hover), rgb(229 35 48 / 0.85))
-      padding-box;
+  .game-card:hover::before {
+    opacity: 1;
   }
 
   .game-card:hover .game-card__media {
-    transform: scale(1.05);
+    transform: scale(1.045);
   }
-
-  .game-card[data-featured='true']:hover {
-    filter: drop-shadow(0 14px 30px var(--color-primary-glow));
-  }
-}
-
-.game-card[data-featured='true'] {
-  background: linear-gradient(
-      135deg,
-      var(--color-primary-hover) 0%,
-      var(--color-primary) 45%,
-      rgb(229 35 48 / 0.35) 100%
-    )
-    padding-box;
-  filter: drop-shadow(0 10px 26px rgb(229 35 48 / 0.28));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .game-card:hover,
+  .game-card::before,
+  .game-card__media {
+    transition: none;
+  }
+
   .game-card:hover .game-card__media {
     transform: none;
   }
@@ -437,7 +1067,7 @@
   justify-content: center;
   border-radius: 9999px;
   border: 1px solid var(--color-border);
-  background-color: rgb(16 19 24 / 0.75);
+  background-color: var(--color-control-bg);
   color: var(--color-text-primary);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
@@ -449,7 +1079,7 @@
 .carousel-arrow:hover:not(:disabled) {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .carousel-arrow:disabled {
@@ -532,7 +1162,7 @@
 .social-link:hover {
   border-color: var(--color-primary);
   background-color: var(--color-primary-soft);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 /* Buttons */
@@ -562,7 +1192,7 @@
 
 .btn-primary {
   background-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
   box-shadow: 0 8px 24px -10px var(--color-primary-glow);
 }
 
@@ -571,12 +1201,12 @@
 }
 
 .btn-secondary {
-  border: 1px solid rgb(245 245 245 / 0.28);
-  background-color: rgb(16 19 24 / 0.55);
+  border: 1px solid var(--color-btn-secondary-border);
+  background-color: var(--color-btn-secondary-bg);
   color: var(--color-text-primary);
 }
 
 .btn-secondary:hover {
   border-color: var(--color-text-primary);
-  background-color: rgb(245 245 245 / 0.08);
+  background-color: var(--color-btn-secondary-bg-hover);
 }

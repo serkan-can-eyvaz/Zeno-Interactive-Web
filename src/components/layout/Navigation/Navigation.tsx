@@ -11,14 +11,9 @@ export interface ResolvedNavItem {
   enabled: boolean;
 }
 
-/** The manifesto block belongs to the "Culture" chapter of the page for the active indicator. */
-const SECTION_TO_NAV: Record<string, string> = {
-  manifesto: 'culture',
-};
-
 export function isNavItemActive(item: ResolvedNavItem, activeSection: string): boolean {
   if (!item.enabled || !item.sectionId) return false;
-  return (SECTION_TO_NAV[activeSection] ?? activeSection) === item.sectionId;
+  return activeSection === item.sectionId;
 }
 
 interface NavigationProps {
@@ -39,7 +34,7 @@ export function Navigation({
 }: NavigationProps) {
   return (
     <nav aria-label={label} className={cn('items-center', className)}>
-      <ul className="flex items-center gap-6 xl:gap-9">
+      <ul className="flex items-center gap-5 xl:gap-11">
         {items.map((item) => {
           const active = isNavItemActive(item, activeSection);
 
