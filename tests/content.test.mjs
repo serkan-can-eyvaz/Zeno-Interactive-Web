@@ -451,13 +451,92 @@ test('Featured Games showcase follows the REV06 cinematic layout and card design
   // Mobile / tablet heights are fluid but tall enough that content never clips at the edges.
   assert.match(
     tokens,
-    /max-width:\s*639px\)\s*\{\s*:root\s*\{\s*--card-height:\s*clamp\(280px, 76vw, 340px\);/,
+    /max-width:\s*639px\)\s*\{\s*:root\s*\{\s*--card-height:\s*clamp\(300px, 82vw, 360px\);/,
   );
   assert.match(
     tokens,
-    /min-width:\s*640px\)\s*and\s*\(max-width:\s*1023px\)\s*\{\s*:root\s*\{\s*--card-height:\s*clamp\(260px, 40vw, 310px\);/,
+    /min-width:\s*640px\)\s*and\s*\(max-width:\s*1023px\)\s*\{\s*:root\s*\{\s*--card-height:\s*clamp\(320px, 46vw, 330px\);/,
   );
   for (const locale of locales) {
     assert.ok(messages[locale].games.heading.trim().length > 0);
   }
+});
+
+test('Magic Card: Aetherion uses the official Steam capsule (REV07)', () => {
+  const games = read('src/data/games.ts');
+  const featured = read('src/components/homepage/FeaturedGames/FeaturedGames.tsx');
+  const card = read('src/components/games/GameCard/GameCard.tsx');
+  const types = read('src/types/game.ts');
+  const css = read('src/app/globals.css');
+  const manifest = read('docs/asset-manifest.md');
+  const pipeline = read('scripts/process-assets.mjs');
+
+  // Assets: untouched 1232×706 original archived + 2560×1467 WebP derivative; placeholder gone.
+  const original = 'public/assets/games/aetherion/aetherion-main-capsule-original.png';
+  const capsule = 'public/assets/games/aetherion/aetherion-main-capsule-2k.webp';
+  assert.ok(existsSync(original), 'capsule original must be archived');
+  assert.ok(existsSync(capsule), 'capsule 2K WebP must exist');
+  assert.ok(
+    !existsSync('public/assets/games/aetherion/cover.webp'),
+    'old placeholder cover removed',
+  );
+  assert.match(pipeline, /aetherion-main-capsule-original\.png/);
+  assert.match(pipeline, /aetherion-main-capsule-2k\.webp/);
+  assert.match(pipeline, /width: 2560/);
+  assert.doesNotMatch(pipeline, /aetherion\/cover\.webp/);
+
+  // Data: central game record points at the capsule; old placeholder referenced nowhere.
+  assert.match(
+    games,
+    /coverImage:\s*'\/assets\/games\/aetherion\/aetherion-main-capsule-2k\.webp'/,
+  );
+  assert.match(games, /coverLayout:\s*'capsule'/);
+  assert.doesNotMatch(games, /aetherion\/cover\.webp/);
+  assert.match(types, /coverLayout\?: 'cover' \| 'capsule'/);
+  assert.match(featured, /coverLayout:\s*game\.coverLayout \?\? 'cover'/);
+
+  // Card (REV07-R1): one unified showcase — ambient extension layer + untouched native capsule,
+  // duplicate HTML title visually hidden, platforms + status in one compact meta row.
+  assert.match(card, /game-card__capsule-backdrop/);
+  assert.match(card, /className="game-card__capsule-backdrop-img"/);
+  assert.match(card, /game-card__capsule-media/);
+  assert.match(card, /data-cover-layout=\{capsule \? 'capsule' : undefined\}/);
+  assert.match(card, /<h3 className="sr-only">\{game\.title\}<\/h3>/);
+  assert.match(card, /\{bottomRow\}/);
+  assert.match(card, /capsule \? 'justify-start gap-x-3'/);
+  // The decorative extension is hidden from assistive tech; only the capsule carries alt text.
+  assert.match(card, /className="game-card__capsule-backdrop" aria-hidden>\s*<Image[\s\S]*?alt=""/);
+
+  // CSS: full-card extension from the same asset, native capsule layer, controlled gradient.
+  assert.match(
+    css,
+    /\.game-card__capsule-backdrop-img\s*\{[\s\S]*?object-fit:\s*cover;[\s\S]*?filter:\s*blur\((\d+)px\)/,
+  );
+  const blurPx = [
+    ...css.matchAll(/\.game-card__capsule-backdrop-img\s*\{[\s\S]*?blur\((\d+)px\)/g),
+  ].map((m) => Number(m[1]));
+  assert.ok(blurPx.length >= 1, 'extension layer needs a mild blur');
+  assert.ok(
+    blurPx.every((px) => px >= 8 && px <= 20),
+    `extension blur must stay mild (8–20px), got ${blurPx.join(', ')}`,
+  );
+  assert.match(css, /\.game-card__capsule-media\s*\{[\s\S]*?aspect-ratio:\s*1232 \/ 706;/);
+  assert.match(css, /\.game-card__capsule-media\s*\{[\s\S]*?max-width:\s*440px;/);
+  assert.match(css, /\.game-card__capsule-media\s*\{[\s\S]*?mask-image:/);
+  assert.match(
+    css,
+    /\.game-card\[data-cover-layout='capsule'\] \.game-card__shade\s*\{[\s\S]*?linear-gradient\(\s*90deg,\s*rgb\(8 10 13 \/ 0\.65\) 0%,\s*rgb\(8 10 13 \/ 0\.35\) 25%,\s*rgb\(8 10 13 \/ 0\.1\) 50%,\s*rgb\(8 10 13 \/ 0\) 100%\s*\);/,
+  );
+  assert.match(css, /\.game-card__content--capsule\s*\{[\s\S]*?padding-right:\s*0;/);
+  assert.match(
+    css,
+    /\.game-card:hover \.game-card__media--capsule\s*\{\s*transform:\s*scale\(1\.02\);/,
+  );
+  assert.doesNotMatch(css, /game-card__media--capsule[^}]*object-fit:\s*(contain|fill)/);
+  assert.doesNotMatch(css, /game-card__capsule-media[^}]*object-fit:\s*(contain|fill)/);
+
+  // Manifest records both the source and the 2K derivative.
+  assert.match(manifest, /aetherion-main-capsule-original\.png/);
+  assert.match(manifest, /aetherion-main-capsule-2k\.webp/);
+  assert.match(manifest, /2560×1467/);
 });

@@ -182,15 +182,16 @@ html[data-theme='light'] {
 }
 
 /* Mobile / tablet card heights stay fluid but tall enough that title, description, platforms
-   and status never collide with the clipped card geometry (REV06). */
+   and status never collide with the clipped card geometry (REV06) and that the official
+   capsule artwork keeps clear of the copy (REV07). */
 @media (max-width: 639px) {
   :root {
-    --card-height: clamp(280px, 76vw, 340px);
+    --card-height: clamp(300px, 82vw, 360px);
   }
 }
 
 @media (min-width: 640px) and (max-width: 1023px) {
   :root {
-    --card-height: clamp(260px, 40vw, 310px);
+    --card-height: clamp(320px, 46vw, 330px);
   }
 }

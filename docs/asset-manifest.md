@@ -31,6 +31,9 @@ Kurallar:
 - **Tek istisna (ZENO-WEB-001-REV02):** Kullanıcının onayladığı nihai hero görseli 1672×941 geldiği için
   yalnızca bu görsel 2560×1440 standardına yükseltilir (Lanczos3 ≈1,53× + hafif unsharp mask; yeniden
   çizim, renk/perspektif/kompozisyon değişikliği ve 4K yoktur). Kaynak dosya değiştirilmeden korunur.
+- **İkinci istisna (ZENO-WEB-001-REV07):** Magic Card: Aetherion resmi Steam ana kapsülü 1232×706
+  geldiği için yalnızca bu görsel 2560×1467'ye yükseltilir (Lanczos3 ≈2,08× + hafif unsharp mask;
+  yeniden çizim, logo/karakter/renk değişikliği ve 4K yoktur). Kaynak dosya değiştirilmeden korunur.
 - Orijinal dosyalar korunur; web için WebP/AVIF gibi optimize türevler üretilir.
 - 4K görsel mobil cihazlara gönderilmez: `next/image` + `sizes` + `deviceSizes` ile genişlik ve
   DPR'a göre uyarlanmış (responsive) görsel sistemi kullanılır.
@@ -51,7 +54,8 @@ Kurallar:
 | Favicon 32 | Z mark + `#080A0D` zemin | `public/favicon/favicon-32x32.png` | klasik favicon (`/favicon/favicon-32x32.png`) | 32×32 | PNG — 1.0 KB | Türetilmiş |
 | Hero görseli — onaylı orijinal | Kullanıcının sağladığı nihai hero görseli (`Z Şehrine Bakan Zırhlı Kahraman.png`), değiştirilmeden kopyalandı | `public/assets/homepage/hero/hero-zeno-original.png` | Kaynak arşivi (kod tarafından servis edilmez; `npm run assets` girdisi) | 1672×941 | PNG — 2.16 MB | **Orijinal (Final)** |
 | Hero görseli — 2K web türevi | Orijinalin Lanczos3 (≈1,53×) + hafif unsharp ile 2560×1440'e yükseltilmiş WebP türevi; yeniden çizim/renk değişikliği yok | `public/assets/homepage/hero/hero-zeno-2k.webp` | `homepage/Hero` (`siteConfig.images.hero.src`, tek arka plan katmanı) | **2560×1440** | WebP — 441.1 KB | **Final** |
-| Magic Card: Aetherion kapak | `scripts/process-assets.mjs` — SVG kompozisyon (yelpaze kartlar), 2560×1440'e doğal rasterize | `public/assets/games/aetherion/cover.webp` | `games/GameCard` (`src/data/games.ts` → `coverImage`) | **2560×1440** | WebP — 52.4 KB | **Placeholder** |
+| Magic Card: Aetherion — resmi Steam ana kapsülü (orijinal) | Kullanıcının sağladığı `Magic_Card_Aetherion_Kapsul_Main_1232x706.png`, değiştirilmeden kopyalandı (REV07) | `public/assets/games/aetherion/aetherion-main-capsule-original.png` | Kaynak arşivi (kod tarafından servis edilmez; `npm run assets` girdisi) | 1232×706 | PNG — 1.45 MB | **Orijinal (Final)** |
+| Magic Card: Aetherion — 2K kapsül web türevi | Orijinalin Lanczos3 (≈2,08×) + hafif unsharp ile 2560×1467'ye yükseltilmiş WebP türevi; yeniden çizim/renk/logo değişikliği yok | `public/assets/games/aetherion/aetherion-main-capsule-2k.webp` | `games/GameCard` (`src/data/games.ts` → `coverImage`, `coverLayout: 'capsule'`; kartta dekoratif arka plan uzantısı + orijinal kapsül katmanı aynı dosyadan); OG/JSON-LD kapak görseli | **2560×1467** | WebP — 650.3 KB | **Final** |
 | Nötr oyun kapağı | `scripts/process-assets.mjs` — SVG, 2560×1440'e doğal rasterize | `public/assets/placeholders/game-cover.webp` | `getGameCover()` yedek kapak | **2560×1440** | WebP — 29.8 KB | Placeholder (yedek) |
 | Stüdyo kültürü görseli | `scripts/process-assets.mjs` — ızgara, yörünge yayları, kırmızı ışık + katmanlı sırt siluetleri; küçük orijinal Z amblemi (filigran değil) | `public/assets/studio/culture-placeholder.webp` | `homepage/StudioCulture` (`siteConfig.images.culture.src`) | **2000×2400** | WebP — 35.2 KB | **Placeholder** |
 | Sosyal paylaşım görseli (OG/Twitter) | `scripts/process-assets.mjs` — orijinal logo + başlık | `public/assets/social/og-image.png` | `lib/seo` → `buildPageMetadata` (`siteConfig.images.ogImage`) | 1200×630 | PNG — 156.6 KB | Türetilmiş (marka) |
@@ -146,7 +150,9 @@ Kod değişikliği gerekmeden değiştirilebilenler:
   Dosya adı değişirse CDN/tarayıcı önbelleği için yeni ad kullanın (`next.config.ts` `/assets/*` için
   1 gün `Cache-Control` tanımlar).
 - **Oyun kapağı:** `public/assets/games/<slug>/cover.webp` (**en az 2560 px genişlik**, özgün oran
-  korunur; 16:9 önerilir) veya `src/data/games.ts` içindeki `coverImage`.
+  korunur; 16:9 önerilir) veya `src/data/games.ts` içindeki `coverImage`. Kendi logosunu taşıyan
+  resmi kapsül görselleri `coverLayout: 'capsule'` ile işaretlenir (başlık görselde tekrarlanmaz; görsel kartı
+  kaplayan hafif blur'lu uzantı + doğal oranlı orijinal kapsül katmanı olarak kullanılır).
 - **Kültür görseli:** `public/assets/studio/culture-placeholder.webp` (**2K**, örn. 2000×2400, 5:6)
   veya `siteConfig.images.culture.src`. Alternatif metin: `messages/*.json` → `culture.imageAlt`.
 - **Sosyal paylaşım görseli:** `public/assets/social/og-image.png` (1200×630).

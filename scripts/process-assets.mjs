@@ -8,15 +8,19 @@
  *
  * The hero background is the user-approved final artwork (REV02) — the untouched
  * original is archived at `public/assets/homepage/hero/hero-zeno-original.png` and only
- * its 2K WebP derivative is generated here. Game covers and the studio visual are
- * clearly marked as PLACEHOLDERS in `docs/asset-manifest.md` and can be swapped without
- * touching component code (paths live in `site.config.ts` / `data/games.ts`).
+ * its 2K WebP derivative is generated here. The Magic Card: Aetherion cover is the
+ * official Steam main capsule (REV07) — its untouched original is archived at
+ * `public/assets/games/aetherion/aetherion-main-capsule-original.png` and only the 2K
+ * WebP derivative is generated here. The neutral fallback cover and the studio visual
+ * remain PLACEHOLDERS in `docs/asset-manifest.md` and can be swapped without touching
+ * component code (paths live in `site.config.ts` / `data/games.ts`).
  *
  * Quality standard (ZENO-WEB-001-REV01, permanent rule — see docs/asset-manifest.md):
  *   hero ≥ 2560×1440 · game covers ≥ 2560 px wide (original aspect) · studio/culture ≥ 2K
  * Placeholders are authored as vector art and rasterised natively at that resolution.
- * The only intentional upscale is the approved hero original (1672×941 → 2560×1440,
- * Lanczos3 + mild sharpen, no redraw/colour change). No 4K generation.
+ * Intentional upscales (never redrawn, never 4K): the approved hero original (1672×941 →
+ * 2560×1440) and the official Aetherion Steam capsule (1232×706 → 2560×1467), both
+ * Lanczos3 + mild sharpen with no redraw/colour change.
  */
 import sharp from 'sharp';
 import { mkdir, stat, writeFile } from 'node:fs/promises';
@@ -50,130 +54,24 @@ async function ensureDirs() {
   await Promise.all(dirs.map((d) => mkdir(abs(d), { recursive: true })));
 }
 
-/** Deterministic PRNG so regenerated art is byte-stable. */
-function mulberry32(seed) {
-  return function () {
-    let t = (seed += 0x6d2b79f5);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function starfield(w, h, count, seed, color = '#bcd7ff') {
-  const rnd = mulberry32(seed);
-  let out = '';
-  for (let i = 0; i < count; i++) {
-    const x = rnd() * w;
-    const y = rnd() * h;
-    const r = 0.4 + rnd() * 1.5;
-    const o = 0.15 + rnd() * 0.6;
-    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${color}" opacity="${o.toFixed(2)}"/>`;
-  }
-  return out;
-}
-
-function arcaneCard(x, y, w, h, rot, gradId, colors, glow) {
-  return `
-  <g transform="translate(${x} ${y}) rotate(${rot})" filter="url(#cardShadow)">
-    <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="26" fill="url(#${gradId})" stroke="${glow}" stroke-width="5"/>
-    <rect x="${-w / 2 + 14}" y="${-h / 2 + 14}" width="${w - 28}" height="${h - 28}" rx="16" fill="none" stroke="${glow}" stroke-width="2" opacity="0.55"/>
-    <circle cx="0" cy="-8" r="${w * 0.22}" fill="none" stroke="${glow}" stroke-width="3" opacity="0.75"/>
-    <circle cx="0" cy="-8" r="${w * 0.12}" fill="${glow}" opacity="0.35"/>
-    <path d="M${-w * 0.26} ${h * 0.12} Q0 ${h * 0.02} ${w * 0.26} ${h * 0.12}" fill="none" stroke="${glow}" stroke-width="3" opacity="0.6"/>
-    <path d="M${-w * 0.2} ${h * 0.24} Q0 ${h * 0.16} ${w * 0.2} ${h * 0.24}" fill="none" stroke="${glow}" stroke-width="2" opacity="0.4"/>
-  </g>`;
-}
-
 /* ------------------------------------------------------------------ */
-/* 1. Aetherion placeholder cover (2560×1440, 16:9 — 2K standard)      */
-/*    Vector artwork authored on a 1280×720 grid and rasterised        */
-/*    natively at 2560×1440 (no upscale).                              */
+/* 1. Magic Card: Aetherion — official Steam main capsule (REV07)       */
+/*    The untouched 1232×706 official key art is archived at           */
+/*    public/assets/games/aetherion/aetherion-main-capsule-original.png */
+/*    (never rewritten here); this step only upscales it to the 2K      */
+/*    standard (Lanczos3 ≈2.08× + mild unsharp mask, no redraw, no     */
+/*    colour/composition/logo change) and encodes WebP 2560×1467.      */
+/*    Replaces the former placeholder cover (removed in REV07).        */
 /* ------------------------------------------------------------------ */
-async function aetherionCover() {
-  const W = 1280;
-  const H = 720;
-  const OUT_W = 2560;
-  const OUT_H = 1440;
-  const svg = `
-  <svg xmlns="http://www.w3.org/2000/svg" width="${OUT_W}" height="${OUT_H}" viewBox="0 0 ${W} ${H}">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#05101c"/>
-        <stop offset="0.55" stop-color="#0a2238"/>
-        <stop offset="1" stop-color="#04101a"/>
-      </linearGradient>
-      <radialGradient id="core" cx="0.52" cy="0.42" r="0.5">
-        <stop offset="0" stop-color="#3fa9e0" stop-opacity="0.55"/>
-        <stop offset="0.45" stop-color="#1b6fa6" stop-opacity="0.25"/>
-        <stop offset="1" stop-color="#05101c" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="floor" cx="0.52" cy="1" r="0.6">
-        <stop offset="0" stop-color="#2ec4ff" stop-opacity="0.55"/>
-        <stop offset="0.6" stop-color="#0b4d78" stop-opacity="0.25"/>
-        <stop offset="1" stop-color="#04101a" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="cardBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b5fa8"/><stop offset="1" stop-color="#0a2748"/></linearGradient>
-      <linearGradient id="cardGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6b3a"/><stop offset="1" stop-color="#0b2a18"/></linearGradient>
-      <linearGradient id="cardAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a3b14"/><stop offset="1" stop-color="#2c1207"/></linearGradient>
-      <linearGradient id="cardViolet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b2e9b"/><stop offset="1" stop-color="#1c0f33"/></linearGradient>
-      <linearGradient id="cardTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c7f86"/><stop offset="1" stop-color="#082a2d"/></linearGradient>
-      <linearGradient id="shade" x1="0" y1="0.5" x2="1" y2="0.5">
-        <stop offset="0" stop-color="#04080d" stop-opacity="0.92"/>
-        <stop offset="0.45" stop-color="#04080d" stop-opacity="0.55"/>
-        <stop offset="1" stop-color="#04080d" stop-opacity="0.1"/>
-      </linearGradient>
-      <linearGradient id="bottomShade" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0.55" stop-color="#04080d" stop-opacity="0"/>
-        <stop offset="1" stop-color="#04080d" stop-opacity="0.85"/>
-      </linearGradient>
-      <filter id="cardShadow" x="-40%" y="-40%" width="180%" height="180%">
-        <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity="0.55"/>
-      </filter>
-      <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
-        <feGaussianBlur stdDeviation="14"/>
-      </filter>
-      <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
-        <feGaussianBlur stdDeviation="5" result="b"/>
-        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
-    </defs>
-
-    <rect width="${W}" height="${H}" fill="url(#bg)"/>
-    ${starfield(W, H * 0.7, 130, 7731)}
-    <rect width="${W}" height="${H}" fill="url(#core)"/>
-    <rect width="${W}" height="${H}" fill="url(#floor)"/>
-
-    <!-- arcane floor rings -->
-    <g filter="url(#ringGlow)" fill="none" stroke="#4fd2ff">
-      <ellipse cx="665" cy="620" rx="430" ry="112" stroke-width="3" opacity="0.65"/>
-      <ellipse cx="665" cy="620" rx="330" ry="84" stroke-width="2" opacity="0.5"/>
-      <ellipse cx="665" cy="620" rx="235" ry="58" stroke-width="2" opacity="0.4"/>
-      <ellipse cx="665" cy="620" rx="150" ry="36" stroke-width="2" opacity="0.35"/>
-    </g>
-
-    <!-- light pillar behind cards -->
-    <ellipse cx="672" cy="300" rx="150" ry="260" fill="#49c8ff" opacity="0.16" filter="url(#softGlow)"/>
-
-    <!-- fanned cards: teal, green, BLUE (center), amber, violet -->
-    ${arcaneCard(455, 330, 168, 250, -24, 'cardTeal', '#4fd2ff', '#4fd2ff')}
-    ${arcaneCard(548, 318, 176, 262, -11, 'cardGreen', '#7ef29a', '#7ef29a')}
-    ${arcaneCard(880, 330, 168, 250, 24, 'cardViolet', '#b78cff', '#b78cff')}
-    ${arcaneCard(790, 318, 176, 262, 11, 'cardAmber', '#ffb25e', '#ffb25e')}
-    ${arcaneCard(672, 290, 214, 318, 0, 'cardBlue', '#5fdcff', '#8fe9ff')}
-
-    <!-- swirl inside the center card -->
-    <g fill="none" stroke="#c9f4ff" stroke-linecap="round" filter="url(#ringGlow)" opacity="0.9">
-      <path d="M672 268 C 690 268 700 284 700 300 C 700 322 676 334 654 324 C 628 312 624 278 646 258 C 674 234 718 246 736 280 C 754 318 732 364 692 380 C 648 398 600 376 584 340" stroke-width="7"/>
-    </g>
-
-    <rect width="${W}" height="${H}" fill="url(#shade)"/>
-    <rect width="${W}" height="${H}" fill="url(#bottomShade)"/>
-  </svg>`;
-
-  const buffer = Buffer.from(svg);
-  const out = 'public/assets/games/aetherion/cover.webp';
-  const meta = await sharp(buffer).webp({ quality: 86, effort: 6 }).toFile(abs(out));
+async function aetherionCapsule() {
+  const src = 'public/assets/games/aetherion/aetherion-main-capsule-original.png';
+  const out = 'public/assets/games/aetherion/aetherion-main-capsule-2k.webp';
+  const meta = await sharp(abs(src))
+    .resize({ width: 2560, kernel: 'lanczos3' })
+    // Very mild recovery of edge softness introduced by the upscale — no halo / crunch.
+    .sharpen({ sigma: 0.8, m1: 0.5, m2: 1.3 })
+    .webp({ quality: 90, effort: 6, smartSubsample: true })
+    .toFile(abs(out));
   await track(out, meta);
 }
 
@@ -476,7 +374,7 @@ async function main() {
   await ensureDirs();
   await brand();
   await heroArtwork();
-  await aetherionCover();
+  await aetherionCapsule();
   await neutralCover();
   await culturePlaceholder();
   await ogImage();

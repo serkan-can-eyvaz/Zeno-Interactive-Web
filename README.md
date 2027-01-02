@@ -104,11 +104,13 @@ indeksleme kapalıdır.
 - **Metinler:** `messages/en.json`, `messages/tr.json` (anahtar yapısı aynı olmalı — `npm test` doğrular).
 - **Yeni oyun:** `src/data/games.ts`'e kayıt ekleyin (`coverImage`, `status`, `descriptionKey`,
   `sortOrder`…), iki dil dosyasına `games.items.<descriptionKey>.description` ekleyin, kapağı
-  `public/assets/games/<slug>/cover.webp` olarak koyun. Bileşen değişikliği gerekmez.
+  `public/assets/games/<slug>/cover.webp` olarak koyun. Kendi logosunu taşıyan resmi Steam kapsülü
+  kullanılacaksa `coverLayout: 'capsule'` ekleyin (HTML başlık görsel olarak gizlenir). Bileşen
+  değişikliği gerekmez.
 - **Görseller:** `docs/asset-manifest.md` içindeki "Placeholder değiştirme rehberi" ve kalıcı
   **görsel çözünürlük standardı** (hero 2560×1440, oyun kapakları ≥2560 px genişlik, stüdyo/arka plan
-  görselleri 2K; 4K üretim/upscale yok — tek istisna, onaylı hero orijinalinin 2560×1440'e 2K
-  yükseltmesidir).
+  görselleri 2K; 4K üretim/upscale yok — istisnalar yalnızca onaylı hero orijinalinin 2560×1440'e ve
+  resmi Aetherion Steam kapsülünün 2560×1467'ye 2K yükseltmeleridir).
 - **Navigasyon / footer linkleri:** `src/config/navigation.config.ts` (`enabled: true` yapmak yeterli).
 - **Tema:** renkler yalnızca `src/styles/tokens.css` içindeki Dark/Light bloklarından gelir
   (bileşenlerde sabit renk kullanılmaz); çerez adı, geçiş süresi, varsayılan tema (`light`) ve meta

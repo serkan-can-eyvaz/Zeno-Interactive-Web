@@ -22,6 +22,7 @@ export async function FeaturedGames() {
     status: game.status,
     statusLabel: t(`status.${game.status}`),
     coverImage: getGameCover(game),
+    coverLayout: game.coverLayout ?? 'cover',
     ...(game.logoImage ? { logoImage: game.logoImage } : {}),
     platforms: game.platforms,
     ...(game.steamUrl ? { steamUrl: game.steamUrl } : {}),

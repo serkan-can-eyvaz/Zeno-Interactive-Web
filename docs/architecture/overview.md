@@ -95,7 +95,7 @@ footer için koyu marka yüzeyi. `--color-btn-secondary-*`, `--color-primary-sof
 yardımcılar her iki temada ayrı tanımlanır. Yardımcı token'lar (REV01): `--header-height` (`clamp(4.25rem, 1.5vw + 2.75rem, 5.5rem)`, <1024px `4rem`),
 `--container-max: 2880px`, `--container-pad` (masaüstünde ~%6.4 yatay dış boşluk: 1920px'te 123px),
 `--section-space`, `--hero-height: clamp(400px, 47vh, 760px)`, `--hero-frame` (header + hero),
-`--card-slant`, `--card-height: clamp(240px, 17vw, 330px)` (<640px `clamp(280px, 76vw, 340px)`, 640–1023px `clamp(260px, 40vw, 310px)`), `--ease-out-expo`. Tipografi
+`--card-slant`, `--card-height: clamp(240px, 17vw, 330px)` (<640px `clamp(300px, 82vw, 360px)`, 640–1023px `clamp(320px, 46vw, 330px)`), `--ease-out-expo`. Tipografi
 `clamp()` ile akışkandır (H1: `clamp(2.5rem, 3.85vw, 6rem)`, 3 satır, sıkı satır aralığı 0.98).
 
 İlk ekran bütçesi (16:9 masaüstü görsel hedefleri, REV06): header ≈ %7, hero ≈ %47, genişletilmiş
@@ -308,8 +308,8 @@ az oyunda satırı doldurur, çoğaldığında taşar. `ResizeObserver` ile `scr
   (Light açık gri, Dark antrasit-siyah); kartlar her iki temada koyu `data-surface="dark"` adasıdır,
   kapak renklerine filtre uygulanmaz.
 - **Boyut hedefleri (1920×1080):** bölüm ≈ 480–550 px, kart yüksekliği `--card-height`
-  `clamp(240px, 17vw, 330px)` (≈ 330 px); mobilde (<640 px) `clamp(280px, 76vw, 340px)`, tablette
-  (640–1023 px) `clamp(260px, 40vw, 310px)` — içerik (başlık, açıklama, platform, durum etiketi)
+  `clamp(240px, 17vw, 330px)` (≈ 330 px); mobilde (<640 px) `clamp(300px, 82vw, 360px)`, tablette
+  (640–1023 px) `clamp(320px, 46vw, 330px)` — içerik (başlık, açıklama, platform, durum etiketi)
   kart yüksekliğine sığar ve geometrik kesim tarafından kırpılmaz.
 - **Kart oranları:** `flex-grow` ağırlıkları featured **2.5**, normal oyun **1.4**, yaklaşan kart
   **1.7** (Aetherion ≈ %60 / yaklaşan ≈ %40). `min-width` tabanları (masaüstü 520 / 320 / 300 px)
@@ -327,6 +327,24 @@ az oyunda satırı doldurur, çoğaldığında taşar. `ResizeObserver` ile `scr
   Kapak `scale(1.045)` (360 ms), ince marka kırmızısı kenarlık `::before` opaklık geçişiyle
   (`--card-motion: 320ms`) güçlenir; aşırı glow/neon yoktur. `prefers-reduced-motion`'da
   geçiş ve zoom kapanır.
+- **Resmi Steam kapsülü (REV07, kompozisyon REV07-R1):** `coverLayout: 'capsule'` işaretli
+  oyunlarda kapak, kendi logosunu taşıyan resmi anahtar görseldir (`aetherion-main-capsule-2k.webp`,
+  2560×1467, 1232/706 oranı). Kart iki ayrı panel değil, tek bütünleşik vitrindir: aynı asset'ten
+  türeyen iki katman kullanılır — (1) `.game-card__capsule-backdrop`: görselin `object-fit: cover`
+  ve hafif blur (`12px`, ≥1024 px'te `16px`) ile büyütülmüş hâli kartın her geometrik kenarına
+  taşan atmosfer uzantısıdır (yeni görsel üretilmez); (2) `.game-card__capsule-media`: orijinal
+  kapsül `aspect-ratio: 1232 / 706` ile esnetilmeden/kırpılmadan durur, sol kenarı (ve mobil/orta
+  masaüstünde üst/alt kenarları) maskeyle uzantıya yumuşakça karışır — görünür birleşim çizgisi
+  yoktur. Görsel Light/Dark'ta özgün renkleriyle kalır (renk filtresi yok). Yerleşim: <1024 px'te
+  kartın üstünde tam genişlikte (en fazla 440 px); 1024–1439 px'te %70 yükseklikte sağ üstte;
+  ≥1440 px'te tam yükseklikte sağ kenarda. Gölge katmanı opak siyah değildir: ≥1024 px'te soldan
+  sağa kontrollü şeffaf gradyan (`%65 → %25'te %35 → ortada %10 → sağda %0`), <1024 px'te alta
+  doğru derinleşen gradyan. Açıklama sol altta, altında kompakt tek satırlık meta şeridi (PC
+  platformu + kısaltılmış "Geliştirme Aşamasında" rozeti) yer alır; ≥1024 px'te metin sütunu
+  `calc(100% - kart yüksekliği × oran - boşluk)` ile kapsülün dışında kalır, mobil/tablette logo
+  bölgesiyle çakışmaz. Kapsül logosu HTML başlığıyla tekrarlanmadığı için başlık `sr-only` olarak
+  erişilebilirlik/SEO için kalır. Hover zoom kapsülde `scale(1.02)`, uzantı katmanında
+  `scale(1.05)`'tir; `prefers-reduced-motion`'da kapanır.
 
 ## Yönlendirme
 
@@ -398,7 +416,13 @@ REV02 asset hattı:
   ile 2560×1440'e yükseltip WebP'ye (q90) kodlar → `hero-zeno-2k.webp`. Yeniden çizim, renk/perspektif/
   kompozisyon değişikliği yoktur. Eski prosedürel sahne (`hero-artwork.webp`, `scripts/lib/hero-scene.mjs`)
   ve Z maske/kenar dosyaları kaldırıldı.
-- **Oyun kapakları / kültür görseli** — SVG kompozisyonlar doğal 2560×1440 / 2000×2400 olarak
+- **Magic Card: Aetherion kapsülü (REV07)** — `aetherionCapsule()` kullanıcının sağladığı resmi
+  Steam ana kapsülünün değiştirilmemiş orijinalini
+  (`public/assets/games/aetherion/aetherion-main-capsule-original.png`, 1232×706) Lanczos3 (≈2,08×)
+  + hafif unsharp ile 2560×1467'ye yükseltip WebP'ye (q90) kodlar →
+  `aetherion-main-capsule-2k.webp`. Yeniden çizim, logo/renk/kompozisyon değişikliği ve 4K yoktur;
+  eski placeholder `cover.webp` kaldırıldı.
+- **Nötr yedek kapak / kültür görseli** — SVG kompozisyonlar doğal 2560×1440 / 2000×2400 olarak
   rasterize edilir (placeholder).
 - **Sinematik intro videosu (REV05):** kullanıcının sağladığı 2K 60 fps final
   `ZENO-INTRO_2K60/Zeno_Interactive_Intro_2K60_FINAL.mp4` (2560×1440, 60 fps, H.264 High L5.1 +
